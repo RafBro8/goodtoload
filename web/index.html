@@ -3,18 +3,72 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Good To Load Data | Check your data before you upload it</title>
+    <meta name="description" content="Check your spreadsheets, exports and data files before you upload them. GoodToLoad finds duplicates, bad emails, impossible dates and totals that do not add up, and shows the exact row and cell to fix. Free, and your data never leaves your computer." />
+    <link rel="canonical" href="https://goodtoload.com/" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="description" content="Check spreadsheets and CSV exports for duplicates, missing values, impossible dates and broken links between files, right in your browser. Your data never leaves your computer." />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="theme-color" content="#0f766e" />
+    <!-- With JavaScript the app takes over at once, so its plain-text stand-in never flashes up. -->
+    <script>document.documentElement.classList.add("js");</script>
+    <style>.js #root > .no-js-page { display: none; }</style>
+
+    <!-- How a shared link looks on Facebook, LinkedIn, X and in text messages. -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="GoodToLoad" />
+    <meta property="og:url" content="https://goodtoload.com/" />
+    <meta property="og:title" content="Good To Load Data" />
+    <meta property="og:description" content="Check your spreadsheets and data files before you upload them. Find the exact row and cell to fix. Free, in your browser." />
+    <meta property="og:image" content="https://goodtoload.com/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="GoodToLoad: Good To Load Data. Check your data before you upload it." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Good To Load Data" />
+    <meta name="twitter:description" content="Check your spreadsheets and data files before you upload them. Find the exact row and cell to fix. Free, in your browser." />
+    <meta name="twitter:image" content="https://goodtoload.com/og-image.png" />
+
+    <!-- What the site is, for search engines. -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "GoodToLoad",
+        "alternateName": "Good To Load Data",
+        "url": "https://goodtoload.com/",
+        "description": "Check spreadsheets, exports and data files before you upload them. Finds duplicates, bad emails, impossible dates and totals that do not add up, and shows the exact row and cell to fix.",
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "Any (runs in a web browser)",
+        "isAccessibleForFree": true,
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+        "publisher": { "@type": "Organization", "name": "Good Looking Digital", "url": "https://goodlookingdigital.com/" }
+      }
+    </script>
+
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet" />
     <!-- Python starts from here; connecting early shaves time off the first run. -->
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
-    <title>Good To Load Data | Check your data before you upload it</title>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <!-- What readers without JavaScript (and some crawlers) see. React replaces it on load. -->
+      <main class="no-js-page" style="max-width: 40rem; margin: 4rem auto; padding: 0 1rem; font-family: system-ui, sans-serif; color: #0f172a">
+        <h1>Good To Load Data</h1>
+        <p>
+          Check your spreadsheets, exports and data files before you upload them. GoodToLoad tells you exactly which row and cell to fix, so bad
+          data never reaches your store, your books or your new system.
+        </p>
+        <p>
+          It finds duplicate records, missing values, email addresses that will bounce, impossible dates, negative prices, misspelled categories,
+          broken links between files and totals that do not add up. It reads CSV, Excel, JSON and SQLite files, and checks PostgreSQL, MySQL and
+          MariaDB databases from your own computer.
+        </p>
+        <p>Free to use. It runs in your browser, so your data never leaves your computer.</p>
+        <p>Made by <a href="https://goodlookingdigital.com/">Good Looking Digital</a>.</p>
+      </main>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
