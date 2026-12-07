@@ -6,15 +6,15 @@
   "outputDirectory": "web/dist",
   "redirects": [
     {
-      "source": "/:path*",
+      "source": "/(.*)",
       "has": [{ "type": "host", "value": "www.goodtoload.com" }],
-      "destination": "https://goodtoload.com/:path*",
+      "destination": "https://goodtoload.com/$1",
       "permanent": true
     },
     {
-      "source": "/:path*",
+      "source": "/(.*)",
       "has": [{ "type": "host", "value": "dataguard-quality-auditor.vercel.app" }],
-      "destination": "https://goodtoload.com/:path*",
+      "destination": "https://goodtoload.com/$1",
       "permanent": true
     }
   ]
