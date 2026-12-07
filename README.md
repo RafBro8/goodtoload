@@ -1,18 +1,21 @@
-# DataGuard
+# GoodToLoad
 
-[![DataGuard CI](https://github.com/RafBro8/dataguard-quality-auditor/actions/workflows/dataguard-ci.yml/badge.svg)](https://github.com/RafBro8/dataguard-quality-auditor/actions/workflows/dataguard-ci.yml)
+[![GoodToLoad CI](https://github.com/RafBro8/goodtoload/actions/workflows/goodtoload-ci.yml/badge.svg)](https://github.com/RafBro8/goodtoload/actions/workflows/goodtoload-ci.yml)
 ![Python](https://img.shields.io/badge/python-3.11%2B-3776AB)
 ![Runs in the browser](https://img.shields.io/badge/runs_in-the_browser-0F766E)
 
-**Catch bad data before it costs you.** DataGuard checks spreadsheets, data files and live databases
+**Catch bad data before it costs you.** GoodToLoad checks spreadsheets, data files and live databases
 and tells you exactly which row and cell to fix: duplicate IDs, bad email addresses, impossible dates, negative
 prices, misspelled categories, misaligned rows, and orders that don't add up.
 
-**Try it: [dataguard-quality-auditor.vercel.app](https://dataguard-quality-auditor.vercel.app)**.
+**Try it: [goodtoload.com](https://goodtoload.com)**.
+
+GoodToLoad was called DataGuard until December 2026. Its first release is on PyPI as
+`dataguard-quality-auditor` 0.1.0; new releases are published as `goodtoload`.
 Drop in a CSV, Excel, JSON or SQLite file, paste cells straight from a spreadsheet, or open one of
 the two samples. It runs entirely in your browser, so your data is never uploaded anywhere.
 
-![The results of checking a customer list: a verdict, a quality score, and the problems by type](https://raw.githubusercontent.com/RafBro8/dataguard-quality-auditor/main/docs/images/web-results.png)
+![The results of checking a customer list: a verdict, a quality score, and the problems by type](https://raw.githubusercontent.com/RafBro8/goodtoload/main/docs/images/web-results.png)
 
 ## What it does
 
@@ -34,17 +37,17 @@ the two samples. It runs entirely in your browser, so your data is never uploade
   together (every order's customer must exist; order totals must match their items). Save them
   as a rules file and run the same checks on next month's export.
 - **Checks live databases too.** From the command line, PostgreSQL, MySQL and MariaDB:
-  `dataguard connect` asks for what it needs, picks the checks, and opens the report.
+  `goodtoload connect` asks for what it needs, picks the checks, and opens the report.
 - **Fits into automation.** The same engine runs from the command line and in CI, with JSON and
   HTML reports and a quality gate that fails the build when the data isn't good enough.
 
 | See the problems in the data | Change what gets checked |
 | --- | --- |
-| ![Problem cells marked in the data table](https://raw.githubusercontent.com/RafBro8/dataguard-quality-auditor/main/docs/images/web-data.png) | ![The column-by-column check editor](https://raw.githubusercontent.com/RafBro8/dataguard-quality-auditor/main/docs/images/web-rule-editor.png) |
+| ![Problem cells marked in the data table](https://raw.githubusercontent.com/RafBro8/goodtoload/main/docs/images/web-data.png) | ![The column-by-column check editor](https://raw.githubusercontent.com/RafBro8/goodtoload/main/docs/images/web-rule-editor.png) |
 
 ## One engine, three places
 
-DataGuard is a Python package (`src/dataguard`). The website runs that same package in the
+GoodToLoad is a Python package (`src/goodtoload`). The website runs that same package in the
 browser with [Pyodide](https://pyodide.org) (Python compiled to WebAssembly), inside a Web Worker
 so the page never freezes. There's no server, so there's nothing to upload to: the file goes from
 your disk into your browser's memory and nowhere else.
@@ -52,7 +55,7 @@ your disk into your browser's memory and nowhere else.
 | | Where | Rules come from |
 | --- | --- | --- |
 | **Website** | `web/` (React, Vite, Tailwind, Pyodide) | Suggested from the data, edited on the page, or a rules file dropped in with the data |
-| **Command line** | `dataguard validate`, `dataguard connect` | A YAML rules file, or suggested from a database's data |
+| **Command line** | `goodtoload validate`, `goodtoload connect` | A YAML rules file, or suggested from a database's data |
 | **CI** | GitHub Actions, Docker | A YAML rules file, with `--fail-under` as the gate |
 
 A 100,000-row export (8 MB) takes about eight seconds in the browser.
@@ -62,14 +65,14 @@ A 100,000-row export (8 MB) takes about eight seconds in the browser.
 Install it from PyPI:
 
 ```bash
-pip install "dataguard-quality-auditor[excel]"     # drop [excel] if you only check CSV
+pip install "goodtoload[excel]"     # drop [excel] if you only check CSV
 ```
 
 To run the sample below, clone the repository, which holds the sample data and rules:
 
 ```bash
-git clone https://github.com/RafBro8/dataguard-quality-auditor.git
-cd dataguard-quality-auditor
+git clone https://github.com/RafBro8/goodtoload.git
+cd goodtoload
 python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -e ".[excel]"                           # drop [excel] if you only check CSV
 ```
@@ -77,11 +80,11 @@ pip install -e ".[excel]"                           # drop [excel] if you only c
 Check the sample store data, six linked files with sixteen planted problems:
 
 ```bash
-dataguard validate --config rules/ecommerce.yml
+goodtoload validate --config rules/ecommerce.yml
 ```
 
 ```text
-DataGuard Quality Audit
+GoodToLoad Quality Audit
 Status: FAILED
 Datasets checked: 6
 Rows checked: 20
@@ -108,14 +111,14 @@ the check couldn't run at all (a mistake in the rules, a database it couldn't re
 The sample scores 55 because its sixteen problems sit on nine of its twenty rows. A problem that
 belongs to no single row, such as a missing column, counts as one bad row.
 
-Committed sample reports: [HTML](https://github.com/RafBro8/dataguard-quality-auditor/blob/main/docs/sample-reports/failing-audit-report.html) ·
-[JSON](https://github.com/RafBro8/dataguard-quality-auditor/blob/main/docs/sample-reports/failing-audit-report.json)
+Committed sample reports: [HTML](https://github.com/RafBro8/goodtoload/blob/main/docs/sample-reports/failing-audit-report.html) ·
+[JSON](https://github.com/RafBro8/goodtoload/blob/main/docs/sample-reports/failing-audit-report.json)
 
 ## Rules files
 
 A rules file lists the datasets to check and what each must satisfy. The website writes one for
 you: check a file, click **Download rules** on the **What we checked** tab, and keep it next to the
-data. An example based on [`rules/ecommerce.yml`](https://github.com/RafBro8/dataguard-quality-auditor/blob/main/rules/ecommerce.yml):
+data. An example based on [`rules/ecommerce.yml`](https://github.com/RafBro8/goodtoload/blob/main/rules/ecommerce.yml):
 
 ```yaml
 datasets:
@@ -196,23 +199,23 @@ source that wasn't provided comes back as a sentence saying what to fix.
 
 ## Live databases
 
-From the command line, DataGuard checks PostgreSQL, MySQL and MariaDB databases directly. The
+From the command line, GoodToLoad checks PostgreSQL, MySQL and MariaDB databases directly. The
 website can't: a browser can't open a database connection, and a server in between would have to
 hold your password. To check a table on the website, export it to CSV, JSON or SQLite first.
 
 ```bash
-pip install "dataguard-quality-auditor[postgres]"   # or [mysql]
-dataguard connect postgresql://reader@db.example.com/shop
+pip install "goodtoload[postgres]"   # or [mysql]
+goodtoload connect postgresql://reader@db.example.com/shop
 ```
 
-Or with nothing installed but [uv](https://docs.astral.sh/uv/), which fetches Python and DataGuard
+Or with nothing installed but [uv](https://docs.astral.sh/uv/), which fetches Python and GoodToLoad
 itself. The website's **Databases** section writes this command for your database:
 
 ```bash
-uvx --from "dataguard-quality-auditor[postgres]" python -m dataguard connect "postgresql://reader@db.example.com/shop"
+uvx --from "goodtoload[postgres]" python -m goodtoload connect "postgresql://reader@db.example.com/shop"
 ```
 
-`python -m dataguard` is the same as `dataguard`, for computers whose security policy only lets
+`python -m goodtoload` is the same as `goodtoload`, for computers whose security policy only lets
 approved programs run.
 
 On Windows 11 with Smart App Control switched on, uv's own Python is blocked, because its builds
@@ -221,12 +224,12 @@ aren't signed. Use Python from [python.org](https://www.python.org/downloads/) (
 comes with:
 
 ```powershell
-py -m pip install --user "dataguard-quality-auditor[postgres]"
-py -m dataguard connect "postgresql://reader@db.example.com/shop"
+py -m pip install --user "goodtoload[postgres]"
+py -m goodtoload connect "postgresql://reader@db.example.com/shop"
 ```
 
 ```text
-DataGuard: checking the PostgreSQL database "shop" on db.example.com as reader
+GoodToLoad: checking the PostgreSQL database "shop" on db.example.com as reader
 Password for reader on db.example.com (hidden, Enter for none):
 Connected.
 Found 2 tables: customers, orders.
@@ -239,15 +242,15 @@ Issues found: 5
 - [CRITICAL] orders id 104 field 'customer_id': Value '99' does not exist in customers.id.
 ...
 Checks saved to shop-rules.yml.
-Report saved to dataguard-report/audit-report.html and opened in your browser.
+Report saved to goodtoload-report/audit-report.html and opened in your browser.
 Run the same check later with:
-  dataguard validate --config shop-rules.yml --report-dir dataguard-report
+  goodtoload validate --config shop-rules.yml --report-dir goodtoload-report
 ```
 
-Leave the URL out and `dataguard connect` asks for the database, host, port, name and user one at a
+Leave the URL out and `goodtoload connect` asks for the database, host, port, name and user one at a
 time. It suggests checks from the data the same way the website does, and the database's own
 primary and foreign keys become checks, so an order pointing at a customer who doesn't exist is
-caught. The checks are saved as a rules file to edit and run again with `dataguard validate`, by
+caught. The checks are saved as a rules file to edit and run again with `goodtoload validate`, by
 hand or in CI.
 
 In a rules file, databases are listed under `connections` and datasets name a table or a query:
@@ -296,14 +299,14 @@ How it reads:
 ## In CI
 
 ```yaml
-- run: pip install "dataguard-quality-auditor[excel]"
-- run: dataguard validate --config rules/my-data.yml --report-dir reports --fail-under 95
+- run: pip install "goodtoload[excel]"
+- run: goodtoload validate --config rules/my-data.yml --report-dir reports --fail-under 95
 ```
 
 A database in CI, with its URL kept as a repository secret:
 
 ```yaml
-- run: dataguard validate --config rules/shop-db.yml --fail-under 99
+- run: goodtoload validate --config rules/shop-db.yml --fail-under 99
   env:
     SHOP_DATABASE_URL: ${{ secrets.SHOP_DATABASE_URL }}
 ```
@@ -311,8 +314,8 @@ A database in CI, with its URL kept as a repository secret:
 Or with Docker, from a clone:
 
 ```bash
-docker build -t dataguard .
-docker run --rm -v "$PWD/reports:/app/reports/latest" dataguard
+docker build -t goodtoload .
+docker run --rm -v "$PWD/reports:/app/reports/latest" goodtoload
 ```
 
 This repository's own workflow runs the Python tests and lint, both sample audits (the messy one
@@ -325,8 +328,8 @@ in Chromium, and a Docker build and smoke test.
 ```bash
 pip install -e ".[dev]"
 pytest                      # engine, loaders, suggested checks, rules files, CLI, reports,
-                            # databases (on SQLite; set DATAGUARD_TEST_POSTGRES_URL and
-                            # DATAGUARD_TEST_MYSQL_URL to run them on real servers too)
+                            # databases (on SQLite; set GOODTOLOAD_TEST_POSTGRES_URL and
+                            # GOODTOLOAD_TEST_MYSQL_URL to run them on real servers too)
 ruff check .
 
 cd web
@@ -342,14 +345,14 @@ run the same code. The website deploys to Vercel from `main` (`vercel.json`).
 
 | Path | What's there |
 | --- | --- |
-| `src/dataguard/engine.py` | The checks, the quality score, running a rules config |
-| `src/dataguard/loaders.py` | Reading CSV (any separator, any common encoding), Excel, JSON, JSON Lines and SQLite |
-| `src/dataguard/infer.py` | Suggesting checks for a file that arrives without rules |
-| `src/dataguard/rulesfile.py` | Checking a person's rules before they run, writing them as YAML |
-| `src/dataguard/reporting.py` | JSON and HTML reports |
-| `src/dataguard/databases.py` | Connecting to PostgreSQL and MySQL, read-only, and reading tables and queries |
-| `src/dataguard/connect.py` | `dataguard connect`, the guided check of a database |
-| `src/dataguard/cli.py` | `dataguard validate` and `dataguard connect` |
+| `src/goodtoload/engine.py` | The checks, the quality score, running a rules config |
+| `src/goodtoload/loaders.py` | Reading CSV (any separator, any common encoding), Excel, JSON, JSON Lines and SQLite |
+| `src/goodtoload/infer.py` | Suggesting checks for a file that arrives without rules |
+| `src/goodtoload/rulesfile.py` | Checking a person's rules before they run, writing them as YAML |
+| `src/goodtoload/reporting.py` | JSON and HTML reports |
+| `src/goodtoload/databases.py` | Connecting to PostgreSQL and MySQL, read-only, and reading tables and queries |
+| `src/goodtoload/connect.py` | `goodtoload connect`, the guided check of a database |
+| `src/goodtoload/cli.py` | `goodtoload validate` and `goodtoload connect` |
 | `web/src/engine/worker.ts` | Pyodide in a Web Worker, and the bridge to the engine |
 | `web/e2e/` | End-to-end tests and the files they use |
 | `rules/`, `data/` | The two sample scenarios |
@@ -357,7 +360,7 @@ run the same code. The website deploys to Vercel from `main` (`vercel.json`).
 
 ## Licence
 
-DataGuard is free to use, including at work, under the [Elastic License 2.0](https://github.com/RafBro8/dataguard-quality-auditor/blob/main/LICENSE). You may use it, change it and share it. You may not offer it to others as a hosted or managed service.
+GoodToLoad is free to use, including at work, under the [Elastic License 2.0](https://github.com/RafBro8/goodtoload/blob/main/LICENSE). You may use it, change it and share it. You may not offer it to others as a hosted or managed service.
 
 ---
 

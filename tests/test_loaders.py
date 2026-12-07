@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 from openpyxl import Workbook
 
-from dataguard.loaders import UnsupportedFileError, excel_sheets, read_table
+from goodtoload.loaders import UnsupportedFileError, excel_sheets, read_table
 
 
 def write(path: Path, text: str, encoding: str = "utf-8") -> Path:

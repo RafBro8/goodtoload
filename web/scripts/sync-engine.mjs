@@ -33,7 +33,7 @@ function copy(fromDir, toDir, keep) {
 // databases, which a browser can't). databases.py stays: the rules checker
 // uses its pure-Python checks of what a connection may say.
 const COMMAND_LINE_ONLY = new Set(["cli.py", "connect.py"]);
-copy(join(repo, "src", "dataguard"), join(out, "dataguard"), (n) => n.endsWith(".py") && !COMMAND_LINE_ONLY.has(n));
+copy(join(repo, "src", "goodtoload"), join(out, "goodtoload"), (n) => n.endsWith(".py") && !COMMAND_LINE_ONLY.has(n));
 copy(join(repo, "rules"), join(out, "rules"), (n) => n.endsWith(".yml"));
 copy(join(repo, "data"), join(out, "data"), (n) => n.endsWith(".csv"));
 

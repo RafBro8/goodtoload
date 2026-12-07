@@ -1,12 +1,12 @@
 """Live databases: connections, reading, read-only safety, and the guided
-dataguard connect.
+goodtoload connect.
 
 Everything runs against a SQLite file through the same code path as a server.
 The same tests run against real PostgreSQL and MySQL when their URLs are set
 (CI starts both):
 
-    DATAGUARD_TEST_POSTGRES_URL=postgresql://postgres:pw@localhost:5432/shop
-    DATAGUARD_TEST_MYSQL_URL=mysql://root:pw@localhost:3306/shop
+    GOODTOLOAD_TEST_POSTGRES_URL=postgresql://postgres:pw@localhost:5432/shop
+    GOODTOLOAD_TEST_MYSQL_URL=mysql://root:pw@localhost:3306/shop
 """
 
 from __future__ import annotations
@@ -18,9 +18,9 @@ from pathlib import Path
 import pytest
 import yaml
 
-from dataguard.cli import main
-from dataguard.connect import Console, connection_name, run_connect
-from dataguard.databases import (
+from goodtoload.cli import main
+from goodtoload.connect import Console, connection_name, run_connect
+from goodtoload.databases import (
     Connection,
     Database,
     DatabaseError,
@@ -34,8 +34,8 @@ from dataguard.databases import (
     scrub,
     url_without_password,
 )
-from dataguard.engine import run_config
-from dataguard.rulesfile import check_rules, match_sources
+from goodtoload.engine import run_config
+from goodtoload.rulesfile import check_rules, match_sources
 
 # ---------- Rules: what a connection may say (no database needed) ----------
 
@@ -279,8 +279,8 @@ def password_of(url: str) -> str | None:
 
 
 SERVERS = {
-    "postgres": os.environ.get("DATAGUARD_TEST_POSTGRES_URL"),
-    "mysql": os.environ.get("DATAGUARD_TEST_MYSQL_URL"),
+    "postgres": os.environ.get("GOODTOLOAD_TEST_POSTGRES_URL"),
+    "mysql": os.environ.get("GOODTOLOAD_TEST_MYSQL_URL"),
 }
 
 
@@ -294,7 +294,7 @@ def shop(request: pytest.FixtureRequest, tmp_path: Path) -> str:
     else:
         url = SERVERS[request.param] or ""
         if not url:
-            pytest.skip(f"DATAGUARD_TEST_{request.param.upper()}_URL is not set")
+            pytest.skip(f"GOODTOLOAD_TEST_{request.param.upper()}_URL is not set")
     seed(url)
     return url
 
@@ -339,7 +339,7 @@ def test_connect_suggests_checks_and_finds_the_planted_problems(
     ]
     assert (tmp_path / "report" / "audit-report.html").exists()
 
-    # ...and the saved rules run again, unchanged, as dataguard validate.
+    # ...and the saved rules run again, unchanged, as goodtoload validate.
     assert found(run_config(saved, tmp_path)) == PLANTED
 
 
@@ -379,7 +379,7 @@ def test_connect_asks_what_it_needs_at_a_keyboard(shop: str, tmp_path: Path) -> 
     assert asked[-1].startswith("Check which tables?")
     assert {(i.dataset, i.rule) for i in result.issues} == {("orders", "min_value")}
     assert opened == [(tmp_path / "report" / "audit-report.html").resolve().as_uri()]
-    assert lines[0].startswith("DataGuard: checking the ")
+    assert lines[0].startswith("GoodToLoad: checking the ")
     assert "Connected." in lines
     assert any(line.startswith("Found ") and "customers, orders" in line for line in lines)
     for written in [*lines, (tmp_path / "rules.yml").read_text(encoding="utf-8")]:
@@ -518,7 +518,7 @@ def test_an_unreachable_database_is_a_clear_error_not_a_traceback(
 
     err = capsys.readouterr().err
     assert code == 2
-    assert "DataGuard could not run: Could not connect to the PostgreSQL database" in err
+    assert "GoodToLoad could not run: Could not connect to the PostgreSQL database" in err
     assert "Check the host, port and database name" in err
     assert "not-shown-anywhere" not in err
 

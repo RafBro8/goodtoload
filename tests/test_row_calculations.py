@@ -5,8 +5,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from dataguard.engine import parse_calculation, run_config
-from dataguard.rulesfile import check_rules
+from goodtoload.engine import parse_calculation, run_config
+from goodtoload.rulesfile import check_rules
 
 ORDERS = """order_id,status,quantity,unit_price,line_total
 1,Paid,2,8.50,17.00

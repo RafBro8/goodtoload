@@ -2,7 +2,7 @@ import { useId, type ReactNode } from "react";
 import { SEVERITY_LABEL, SEVERITY_MEANING } from "../lib/rules";
 import type { Severity } from "../lib/types";
 
-/** The DataGuard mark: a shield with a check. Same drawing as public/favicon.svg. */
+/** The GoodToLoad mark: a shield with a check. Same drawing as public/favicon.svg. */
 export function Logo({ className = "h-8 w-8" }: { className?: string }) {
   const id = useId();
   return (

@@ -1,4 +1,4 @@
-"""Writes the files e2e/dataguard.spec.ts drops into the site.
+"""Writes the files e2e/goodtoload.spec.ts drops into the site.
 
 customers-export.csv is what Excel on Windows saves as "CSV" in Europe and
 from many older systems: semicolon-separated, Windows-1252, with exactly ten

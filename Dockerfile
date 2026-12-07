@@ -12,5 +12,5 @@ COPY rules ./rules
 
 RUN pip install --no-cache-dir ".[excel,postgres,mysql]"
 
-ENTRYPOINT ["dataguard"]
+ENTRYPOINT ["goodtoload"]
 CMD ["validate", "--config", "rules/ecommerce.yml", "--report-dir", "reports/latest", "--allow-issues"]

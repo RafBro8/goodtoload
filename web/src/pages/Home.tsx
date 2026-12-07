@@ -130,11 +130,11 @@ export function Home({ onRun, onFiles }: { onRun: (s: Scenario) => void; onFiles
         <HeroGrid />
         <div className="relative mx-auto max-w-3xl px-4 pt-20 pb-20 text-center sm:px-6 md:pt-28 md:pb-24">
           <h1 className="text-4xl font-extrabold tracking-tight text-slate-900 sm:text-5xl lg:text-6xl lg:leading-[1.05]">
-            Catch bad data
-            <span className="block bg-linear-to-r from-teal-700 via-teal-600 to-cyan-600 bg-clip-text pb-1 text-transparent">before it costs you.</span>
+            Good To Load
+            <span className="block bg-linear-to-r from-teal-700 via-teal-600 to-cyan-600 bg-clip-text pb-1 text-transparent">Data</span>
           </h1>
           <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-slate-600">
-            DataGuard checks your spreadsheets, exports and data files and tells you exactly which row and cell to fix.
+            Check your spreadsheets, exports and data files before you upload them. GoodToLoad tells you exactly which row and cell to fix, so bad data never reaches your store, your books or your new system.
           </p>
           <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
             <a
@@ -209,7 +209,7 @@ export function Home({ onRun, onFiles }: { onRun: (s: Scenario) => void; onFiles
         <div id="your-files" className="mt-14 scroll-mt-24">
           <div className="mx-auto mb-6 max-w-2xl text-center">
             <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">Or check your own</h2>
-            <p className="mt-2 text-slate-600">No setup and no rules to write: DataGuard reads your file and picks the checks that fit it.</p>
+            <p className="mt-2 text-slate-600">No setup and no rules to write: GoodToLoad reads your file and picks the checks that fit it.</p>
           </div>
           <UploadCard onFiles={onFiles} />
         </div>
@@ -221,7 +221,7 @@ export function Home({ onRun, onFiles }: { onRun: (s: Scenario) => void; onFiles
           <div className="mx-auto max-w-2xl text-center">
             <p className="text-sm font-semibold tracking-wide text-teal-700 uppercase">What it checks</p>
             <h2 className="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">The mistakes that quietly break things</h2>
-            <p className="mt-3 text-slate-600">Imports, reports and invoices fail on small things. DataGuard finds them before they get that far.</p>
+            <p className="mt-3 text-slate-600">Imports, reports and invoices fail on small things. GoodToLoad finds them before they get that far.</p>
           </div>
           <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {CHECKS.map(({ icon: Icon, title, text, tone }) => (

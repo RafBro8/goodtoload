@@ -1,7 +1,7 @@
 from __future__ import annotations
 
-from dataguard.cli import exit_code_for
-from dataguard.engine import AuditResult, DataIssue
+from goodtoload.cli import exit_code_for
+from goodtoload.engine import AuditResult, DataIssue
 
 
 def test_exit_code_fails_when_issues_exist_by_default() -> None:

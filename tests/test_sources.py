@@ -7,9 +7,9 @@ from pathlib import Path
 
 import pytest
 
-from dataguard.engine import run_config
-from dataguard.infer import suggest_config
-from dataguard.loaders import UnsupportedFileError, json_tables, read_table
+from goodtoload.engine import run_config
+from goodtoload.infer import suggest_config
+from goodtoload.loaders import UnsupportedFileError, json_tables, read_table
 
 
 def write_json(path: Path, data: object) -> Path:

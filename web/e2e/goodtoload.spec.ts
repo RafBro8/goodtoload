@@ -103,7 +103,7 @@ test("a mistake in the rules is explained, not crashed on", async ({ page }) => 
   await yaml.fill((await yaml.inputValue()).replace("type: decimal", "type: money"));
   await page.getByRole("button", { name: "Run with these checks" }).click();
 
-  await expect(page.getByRole("alert")).toContainText("type 'money' is not one DataGuard knows");
+  await expect(page.getByRole("alert")).toContainText("type 'money' is not one GoodToLoad knows");
   // Still on the editor, with the visitor's text intact.
   await expect(yaml).toHaveValue(/type: money/);
 });
@@ -233,15 +233,15 @@ test("the database section writes the command, and nothing typed leaves the page
   await section.getByLabel(/encrypted connection/).check();
 
   await section.getByRole("tab", { name: "Mac or Linux" }).click();
-  await expect(section.getByText(/python -m dataguard connect/)).toContainText(
+  await expect(section.getByText(/python -m goodtoload connect/)).toContainText(
     '"mysql://auditor@db.acme-internal.test/orders_live?ssl-mode=REQUIRED" --tables orders,customers',
   );
-  await expect(section.getByText(/dataguard-quality-auditor\[mysql\]/).first()).toBeVisible();
+  await expect(section.getByText(/goodtoload\[mysql\]/).first()).toBeVisible();
   // Windows uses python.org's Python, which Smart App Control lets run.
   await section.getByRole("tab", { name: "Windows" }).click();
   await expect(section.getByText("winget install -e --id Python.Python.3.12")).toBeVisible();
-  await expect(section.getByText('py -m pip install --user "dataguard-quality-auditor[mysql]"')).toBeVisible();
-  await expect(section.getByText(/^py -m dataguard connect "mysql:/)).toBeVisible();
+  await expect(section.getByText('py -m pip install --user "goodtoload[mysql]"')).toBeVisible();
+  await expect(section.getByText(/^py -m goodtoload connect "mysql:/)).toBeVisible();
   // A table name that would break the command is flagged, and no command is offered.
   await section.getByLabel("Tables (optional)").fill("orders; drop table x");
   await expect(section.getByText(/is not a table name/)).toBeVisible();

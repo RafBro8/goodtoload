@@ -14,7 +14,7 @@ from typing import Any
 
 import yaml
 
-from dataguard.loaders import read_table
+from goodtoload.loaders import read_table
 
 # A deliberately plain shape check: something@somewhere.tld, no spaces. It
 # catches the typos that bounce (missing @, missing dot, a stray space)
@@ -117,7 +117,7 @@ def load_datasets(config: dict[str, Any], base_dir: Path) -> dict[str, LoadedDat
     from_databases = {name: d for name, d in datasets_config.items() if d.get("database")}
     if from_databases:
         # Imported only here: the website runs this module without SQLAlchemy.
-        from dataguard.databases import load_database_datasets
+        from goodtoload.databases import load_database_datasets
 
         loaded.update(load_database_datasets(config.get("connections") or {}, from_databases))
 

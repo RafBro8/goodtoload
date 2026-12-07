@@ -3,5 +3,19 @@
   "framework": null,
   "installCommand": "cd web && npm ci",
   "buildCommand": "cd web && npm run build",
-  "outputDirectory": "web/dist"
+  "outputDirectory": "web/dist",
+  "redirects": [
+    {
+      "source": "/:path*",
+      "has": [{ "type": "host", "value": "www.goodtoload.com" }],
+      "destination": "https://goodtoload.com/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/:path*",
+      "has": [{ "type": "host", "value": "dataguard-quality-auditor.vercel.app" }],
+      "destination": "https://goodtoload.com/:path*",
+      "permanent": true
+    }
+  ]
 }

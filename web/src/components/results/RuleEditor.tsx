@@ -39,7 +39,7 @@ const control =
   "rounded-lg bg-white px-2.5 py-1.5 text-sm text-slate-800 ring-1 ring-slate-200 outline-none focus:ring-2 focus:ring-teal-600";
 
 /**
- * Change what DataGuard checks, column by column, and run it again.
+ * Change what GoodToLoad checks, column by column, and run it again.
  *
  * The form covers what a person can reason about one column at a time,
  * plus the two rules people ask for most once that works: a column whose

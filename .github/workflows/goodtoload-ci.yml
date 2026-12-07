@@ -1,4 +1,4 @@
-name: DataGuard CI
+name: GoodToLoad CI
 
 on:
   push:
@@ -33,29 +33,29 @@ jobs:
         run: ruff check .
 
       - name: Generate audit reports
-        run: dataguard validate --config rules/ecommerce.yml --report-dir reports/latest --allow-issues
+        run: goodtoload validate --config rules/ecommerce.yml --report-dir reports/latest --allow-issues
 
       - name: Enforce data quality gate
-        run: dataguard validate --config rules/ecommerce.yml --fail-under 20
+        run: goodtoload validate --config rules/ecommerce.yml --fail-under 20
 
       - name: Validate clean ecommerce sample
-        run: dataguard validate --config rules/ecommerce-clean.yml --fail-under 100
+        run: goodtoload validate --config rules/ecommerce-clean.yml --fail-under 100
 
       - name: Build Docker image
-        run: docker build -t dataguard-quality-auditor .
+        run: docker build -t goodtoload .
 
       - name: Smoke test Docker image
         run: |
           docker run --rm \
             -v "$PWD/reports/docker:/app/reports/docker" \
-            dataguard-quality-auditor \
+            goodtoload \
             validate --config rules/ecommerce.yml --report-dir reports/docker --allow-issues
 
       - name: Upload audit reports
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: dataguard-audit-report
+          name: goodtoload-audit-report
           path: reports/latest/
           retention-days: 7
 
@@ -87,8 +87,8 @@ jobs:
           --health-interval 5s --health-timeout 5s --health-retries 24
 
     env:
-      DATAGUARD_TEST_POSTGRES_URL: postgresql://postgres:ci-only-password@127.0.0.1:5432/shop
-      DATAGUARD_TEST_MYSQL_URL: mysql://root:ci-only-password@127.0.0.1:3306/shop
+      GOODTOLOAD_TEST_POSTGRES_URL: postgresql://postgres:ci-only-password@127.0.0.1:5432/shop
+      GOODTOLOAD_TEST_MYSQL_URL: mysql://root:ci-only-password@127.0.0.1:3306/shop
 
     steps:
       - name: Checkout repository
@@ -104,7 +104,7 @@ jobs:
         run: pip install -e ".[dev]"
 
       # The same tests the main job runs on SQLite, now against both servers:
-      # dataguard connect, validate, read-only transactions, wrong passwords.
+      # goodtoload connect, validate, read-only transactions, wrong passwords.
       - name: Test against PostgreSQL and MySQL
         run: pytest tests/test_databases.py -v
 
@@ -114,10 +114,10 @@ jobs:
           import sys
           sys.path.insert(0, "tests")
           from test_databases import seed
-          seed("${{ env.DATAGUARD_TEST_POSTGRES_URL }}")
+          seed("${{ env.GOODTOLOAD_TEST_POSTGRES_URL }}")
           PY
-          dataguard connect env:DATAGUARD_TEST_POSTGRES_URL --tables customers,orders --no-open --rules shop-rules.yml
-          dataguard validate --config shop-rules.yml --fail-under 70
+          goodtoload connect env:GOODTOLOAD_TEST_POSTGRES_URL --tables customers,orders --no-open --rules shop-rules.yml
+          goodtoload validate --config shop-rules.yml --fail-under 70
 
   web:
     name: Web app (lint, types, tests, build, end-to-end)

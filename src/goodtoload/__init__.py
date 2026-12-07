@@ -1,4 +1,4 @@
-"""DataGuard quality auditing package."""
+"""GoodToLoad quality auditing package."""
 
 __all__ = ["__version__"]
 

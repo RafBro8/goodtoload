@@ -33,7 +33,7 @@ DELIMITER_LABELS = {",": "comma", ";": "semicolon", "\t": "tab", "|": "pipe"}
 
 
 class UnsupportedFileError(ValueError):
-    """A file DataGuard cannot read, with a message a person can act on."""
+    """A file GoodToLoad cannot read, with a message a person can act on."""
 
 
 @dataclass(frozen=True)
@@ -70,7 +70,7 @@ def read_table(path: Path, sheet: str | None = None, table: str | None = None) -
     if suffix in TEXT_SUFFIXES or not suffix:
         return read_delimited(path)
     raise UnsupportedFileError(
-        f"{path.name} is not a file DataGuard can read. Use CSV, Excel (.xlsx), JSON or SQLite."
+        f"{path.name} is not a file GoodToLoad can read. Use CSV, Excel (.xlsx), JSON or SQLite."
     )
 
 
@@ -89,7 +89,7 @@ def read_json(path: Path, table: str | None = None) -> Table:
     if not tables:
         raise UnsupportedFileError(
             f"{path.name} does not hold a list of records, so there are no rows to check. "
-            "DataGuard reads JSON shaped like [{...}, {...}], or an object holding such lists."
+            "GoodToLoad reads JSON shaped like [{...}, {...}], or an object holding such lists."
         )
     if table is None:
         table = next(iter(tables))
@@ -343,7 +343,7 @@ def open_workbook(path: Path):  # noqa: ANN201 - openpyxl is optional, so no typ
     except ImportError as error:  # pragma: no cover - depends on the install
         raise UnsupportedFileError(
             "Reading Excel files needs the openpyxl package: "
-            "pip install 'dataguard-quality-auditor[excel]'"
+            "pip install 'goodtoload[excel]'"
         ) from error
     try:
         return load_workbook(path, read_only=True, data_only=True)

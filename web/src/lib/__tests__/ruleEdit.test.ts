@@ -45,7 +45,7 @@ describe("rules files in the drop zone", () => {
   const file = (name: string) => new File(["x"], name);
 
   it("takes one rules file alongside the data, and leaves it out of the title", () => {
-    const files = [file("customers.csv"), file("dataguard-rules.yml")];
+    const files = [file("customers.csv"), file("goodtoload-rules.yml")];
     expect(vetFiles(files).ok).toBe(true);
     expect(filesTitle(files)).toBe("customers.csv");
   });

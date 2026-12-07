@@ -1,8 +1,8 @@
-# DataGuard architecture
+# GoodToLoad architecture
 
 One Python engine, run in three places: the command line, CI, and the website, where it runs
 inside the visitor's browser. The command line can also read live databases. Everything that decides what is wrong with a file lives in
-`src/dataguard`, so all three always agree.
+`src/goodtoload`, so all three always agree.
 
 ## The flow
 
@@ -34,20 +34,20 @@ live databases (command line) ─── databases ───┼─> engine ─> a
 
 | Component | Path | Responsibility |
 | --- | --- | --- |
-| Loaders | `src/dataguard/loaders.py` | CSV in any common separator and encoding, Excel sheets, JSON record lists, SQLite tables and their declared keys, shape problems |
-| Engine | `src/dataguard/engine.py` | Every check, the quality score, running a rules config |
-| Suggested rules | `src/dataguard/infer.py` | Rules for a file that arrived without any |
-| Rules files | `src/dataguard/rulesfile.py` | Validating a person's rules, writing rules as YAML |
-| Reporting | `src/dataguard/reporting.py` | JSON and HTML reports |
-| Databases | `src/dataguard/databases.py` | Connections without stored passwords, read-only reads of tables and queries, declared keys, lookups for links into a cut-down table |
-| Connect | `src/dataguard/connect.py` | `dataguard connect`: asks what it needs, suggests checks, runs them, saves the rules |
-| CLI | `src/dataguard/cli.py` | `dataguard validate`, `dataguard connect`, terminal output, exit codes |
+| Loaders | `src/goodtoload/loaders.py` | CSV in any common separator and encoding, Excel sheets, JSON record lists, SQLite tables and their declared keys, shape problems |
+| Engine | `src/goodtoload/engine.py` | Every check, the quality score, running a rules config |
+| Suggested rules | `src/goodtoload/infer.py` | Rules for a file that arrived without any |
+| Rules files | `src/goodtoload/rulesfile.py` | Validating a person's rules, writing rules as YAML |
+| Reporting | `src/goodtoload/reporting.py` | JSON and HTML reports |
+| Databases | `src/goodtoload/databases.py` | Connections without stored passwords, read-only reads of tables and queries, declared keys, lookups for links into a cut-down table |
+| Connect | `src/goodtoload/connect.py` | `goodtoload connect`: asks what it needs, suggests checks, runs them, saves the rules |
+| CLI | `src/goodtoload/cli.py` | `goodtoload validate`, `goodtoload connect`, terminal output, exit codes |
 | Website | `web/` | React, Vite and Tailwind; Pyodide in a Web Worker runs the engine |
 | Engine bridge | `web/src/engine/worker.ts` | Starts Pyodide, stages files, calls the engine, posts progress |
-| Engine sync | `web/scripts/sync-engine.mjs` | Copies `src/dataguard`, `rules/` and `data/` into the website at build time |
+| Engine sync | `web/scripts/sync-engine.mjs` | Copies `src/goodtoload`, `rules/` and `data/` into the website at build time |
 | Sample data | `rules/`, `data/` | A messy and a clean six-file store |
 | Tests | `tests/`, `web/src/**/__tests__`, `web/e2e/` | Engine, website components, and the website end to end with the real engine |
-| CI | `.github/workflows/dataguard-ci.yml` | Tests, lint, sample quality gates, website tests and build, Docker |
+| CI | `.github/workflows/goodtoload-ci.yml` | Tests, lint, sample quality gates, website tests and build, Docker |
 
 ## The website runs the engine, it doesn't call it
 

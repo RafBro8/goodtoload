@@ -37,7 +37,7 @@ const PROMISES: { icon: typeof KeyRound; title: string; text: string }[] = [
 
 /** What a run looks like, so the visitor knows what they're about to see. */
 const TERMINAL = [
-  { text: 'DataGuard: checking the PostgreSQL database "shop" on db.example.com as reader' },
+  { text: 'GoodToLoad: checking the PostgreSQL database "shop" on db.example.com as reader' },
   { text: "Password for reader on db.example.com (hidden, Enter for none): ", dim: true },
   { text: "Connected." },
   { text: "Found 2 tables: customers, orders." },
@@ -49,7 +49,7 @@ const TERMINAL = [
   { text: "- customers id 3 field 'email': 'cy@example' does not look like an email address.", tone: "amber" },
   { text: "- orders id 104 field 'customer_id': Value '99' does not exist in customers.id.", tone: "rose" },
   { text: "..." },
-  { text: "Report saved to dataguard-report/audit-report.html and opened in your browser.", tone: "teal" },
+  { text: "Report saved to goodtoload-report/audit-report.html and opened in your browser.", tone: "teal" },
 ] as const;
 
 /**
@@ -70,7 +70,7 @@ export function DatabaseSection() {
           <p className="text-sm font-semibold tracking-wide text-teal-700 uppercase">Live databases</p>
           <h2 className="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">Check a live database</h2>
           <p className="mt-3 leading-relaxed text-slate-600">
-            PostgreSQL, MySQL and MariaDB. A browser cannot connect to a database, so DataGuard does it from your computer: say where the database is,
+            PostgreSQL, MySQL and MariaDB. A browser cannot connect to a database, so GoodToLoad does it from your computer: say where the database is,
             copy one command, and paste it into a terminal. Nothing you type here leaves this page.
           </p>
           <ul className="mt-8 space-y-5">
@@ -201,15 +201,15 @@ export function DatabaseSection() {
                     </p>
                     <CommandBox command={INSTALL_PYTHON} shell="PowerShell" label="Copy the Python install command" />
                   </Step>
-                  <Step n={2} title="Once: install DataGuard">
+                  <Step n={2} title="Once: install GoodToLoad">
                     <p className="text-xs text-slate-500">If it warns that a folder is not on PATH, that is fine: the next command does not need it.</p>
-                    <CommandBox command={installCommand(form.kind)} shell="PowerShell" label="Copy the DataGuard install command" />
+                    <CommandBox command={installCommand(form.kind)} shell="PowerShell" label="Copy the GoodToLoad install command" />
                   </Step>
                 </>
               ) : (
                 <Step n={1} title="Once: install uv">
                   <p className="text-xs text-slate-500">
-                    uv fetches Python and DataGuard for you. Skip this if you have it. Paste it into Terminal, then open a new window so it is found.
+                    uv fetches Python and GoodToLoad for you. Skip this if you have it. Paste it into Terminal, then open a new window so it is found.
                   </p>
                   <CommandBox command={INSTALL_UV} shell="Terminal" label="Copy the uv install command" />
                 </Step>

@@ -1,9 +1,9 @@
-"""dataguard connect: point it at a database, get a report.
+"""goodtoload connect: point it at a database, get a report.
 
 The guided way in. It asks only what it can't work out (which database, the
 password, which tables), suggests checks from the data the same way the
 website does for a file, runs them, opens the report in the browser and
-saves the rules, so the same check can run again with dataguard validate,
+saves the rules, so the same check can run again with goodtoload validate,
 by hand or in CI.
 
 The password is asked for hidden and kept in memory only: it is never
@@ -21,7 +21,7 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import unquote, urlsplit
 
-from dataguard.databases import (
+from goodtoload.databases import (
     DEFAULT_PORTS,
     ENV_PREFIX,
     Connection,
@@ -34,20 +34,20 @@ from dataguard.databases import (
     resolve_connection,
     url_without_password,
 )
-from dataguard.engine import AuditResult, LoadedDataset, audit_loaded
-from dataguard.infer import apply_declared_keys, suggest_rules
-from dataguard.reporting import write_reports
-from dataguard.rulesfile import dump_rules
+from goodtoload.engine import AuditResult, LoadedDataset, audit_loaded
+from goodtoload.infer import apply_declared_keys, suggest_rules
+from goodtoload.reporting import write_reports
+from goodtoload.rulesfile import dump_rules
 
 #: Problems listed on screen; the report has all of them.
 SHOWN_ISSUES = 15
 
 RULES_HEADER = """\
-# DataGuard rules for a live database, written by dataguard connect.
+# GoodToLoad rules for a live database, written by goodtoload connect.
 # Every check below was suggested from the data: change, delete or add to them.
 #
 # Run the same check again with:
-#   dataguard validate --config {path}
+#   goodtoload validate --config {path}
 {password}"""
 ASKED = """\
 # The password isn't saved here. You'll be asked for it, or add
@@ -78,7 +78,7 @@ def run_connect(
     tables: str | None = None,
     limit: int | None = None,
     rules_path: Path | None = None,
-    report_dir: Path = Path("dataguard-report"),
+    report_dir: Path = Path("goodtoload-report"),
     open_report: bool = True,
     console: Console | None = None,
 ) -> AuditResult:
@@ -89,7 +89,7 @@ def run_connect(
         if not console.interactive:
             raise DatabaseError(
                 "Say which database to check, for example: "
-                "dataguard connect postgresql://reader@db.example.com/shop"
+                "goodtoload connect postgresql://reader@db.example.com/shop"
             )
         target = ask_for_url(console)
     if not target.startswith(ENV_PREFIX) and urlsplit(target).password:
@@ -106,9 +106,9 @@ def run_connect(
         saved["password"] = f"{ENV_PREFIX}{password_env}"
 
     if target.startswith(ENV_PREFIX):
-        say(f"DataGuard: connecting with the URL in {target[len(ENV_PREFIX) :]}")
+        say(f"GoodToLoad: connecting with the URL in {target[len(ENV_PREFIX) :]}")
     else:
-        say(f"DataGuard: checking the {Connection(name, saved['url'], None, '').described}")
+        say(f"GoodToLoad: checking the {Connection(name, saved['url'], None, '').described}")
     ask = console.ask_secret if console.interactive else None
     connection = resolve_connection(name, saved if password_env else target, ask)
     database = Database(connection)
@@ -137,7 +137,7 @@ def run_connect(
     config = {"connections": {name: saved}, "datasets": datasets}
     result = audit_loaded(config, loaded)
 
-    from dataguard.cli import print_result
+    from goodtoload.cli import print_result
 
     say("")
     print_result(result, max_issues=SHOWN_ISSUES, say=say)
@@ -157,7 +157,7 @@ def run_connect(
     else:
         say(f"Report saved to {html_path.as_posix()}.")
     say("Run the same check later with:")
-    again = f"dataguard validate --config {rules_path.as_posix()}"
+    again = f"goodtoload validate --config {rules_path.as_posix()}"
     say(f"  {again} --report-dir {report_dir.as_posix()}")
     return result
 

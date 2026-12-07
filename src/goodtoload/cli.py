@@ -5,11 +5,11 @@ import sys
 from collections.abc import Callable
 from pathlib import Path
 
-from dataguard.databases import DatabaseError
-from dataguard.engine import AuditResult, config_base_dir, load_config, run_config
-from dataguard.loaders import UnsupportedFileError
-from dataguard.reporting import write_reports
-from dataguard.rulesfile import RulesError, check_rules
+from goodtoload.databases import DatabaseError
+from goodtoload.engine import AuditResult, config_base_dir, load_config, run_config
+from goodtoload.loaders import UnsupportedFileError
+from goodtoload.reporting import write_reports
+from goodtoload.rulesfile import RulesError, check_rules
 
 #: Exit code when the check couldn't run at all (bad rules, unreachable
 #: database), as distinct from 1, "it ran and found problems".
@@ -18,7 +18,7 @@ COULD_NOT_RUN = 2
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        prog="dataguard",
+        prog="goodtoload",
         description="Check data files and databases against data quality rules.",
     )
     subparsers = parser.add_subparsers(dest="command", required=True)
@@ -28,7 +28,7 @@ def main(argv: list[str] | None = None) -> int:
         "--config",
         required=True,
         type=Path,
-        help="Path to a DataGuard YAML rules file.",
+        help="Path to a GoodToLoad YAML rules file.",
     )
     validate_parser.add_argument(
         "--report-dir",
@@ -51,7 +51,7 @@ def main(argv: list[str] | None = None) -> int:
         help="Check a PostgreSQL or MySQL database, step by step.",
         description=(
             "Connect to a database, suggest checks from its data, run them, open the "
-            "report and save the checks as a rules file for dataguard validate."
+            "report and save the checks as a rules file for goodtoload validate."
         ),
     )
     connect_parser.add_argument(
@@ -84,8 +84,8 @@ def main(argv: list[str] | None = None) -> int:
     connect_parser.add_argument(
         "--report-dir",
         type=Path,
-        default=Path("dataguard-report"),
-        help="Where to write the report (default: dataguard-report).",
+        default=Path("goodtoload-report"),
+        help="Where to write the report (default: goodtoload-report).",
     )
     connect_parser.add_argument(
         "--no-open", action="store_true", help="Do not open the report in the browser."
@@ -97,7 +97,7 @@ def main(argv: list[str] | None = None) -> int:
         if args.command == "validate":
             return validate(args)
         if args.command == "connect":
-            from dataguard.connect import run_connect
+            from goodtoload.connect import run_connect
 
             run_connect(
                 target=args.url,
@@ -114,7 +114,7 @@ def main(argv: list[str] | None = None) -> int:
             print(f"- {problem}", file=sys.stderr)
         return COULD_NOT_RUN
     except (DatabaseError, UnsupportedFileError, OSError) as error:
-        print(f"DataGuard could not run: {error}", file=sys.stderr)
+        print(f"GoodToLoad could not run: {error}", file=sys.stderr)
         return COULD_NOT_RUN
     except (KeyboardInterrupt, EOFError):
         print("\nStopped.", file=sys.stderr)
@@ -146,7 +146,7 @@ def print_result(
 ) -> None:
     status = "FAILED" if result.failed else "PASSED"
 
-    say("DataGuard Quality Audit")
+    say("GoodToLoad Quality Audit")
     say(f"Status: {status}")
     say(f"Datasets checked: {result.dataset_count}")
     say(f"Rows checked: {result.rows_checked}")

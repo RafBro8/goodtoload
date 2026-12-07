@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from dataguard.engine import run_audit
+from goodtoload.engine import run_audit
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -89,7 +89,7 @@ def test_sample_ecommerce_audit_flags_paid_order_without_captured_payment() -> N
 
 
 def test_quality_score_counts_rows_not_problems() -> None:
-    from dataguard.engine import AuditResult, DataIssue
+    from goodtoload.engine import AuditResult, DataIssue
 
     result = AuditResult(
         dataset_count=1,

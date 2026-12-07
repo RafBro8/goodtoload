@@ -34,7 +34,7 @@ from decimal import Decimal
 from typing import Any
 from urllib.parse import quote, unquote, urlsplit
 
-from dataguard.loaders import DeclaredKeys, Table, cell_text, to_table
+from goodtoload.loaders import DeclaredKeys, Table, cell_text, to_table
 
 #: Rows read from one table or query unless the rules say otherwise. Enough
 #: for a real check, and a ceiling on memory: every row is held while checks run.
@@ -115,7 +115,7 @@ def url_problems(label: str, url: str, allow_password: bool = False) -> list[str
     scheme = parts.scheme.split("+", 1)[0].lower()
     if "://" not in url or scheme not in BACKENDS:
         return [
-            f"{label}: '{url_without_password(url)}' is not a database URL DataGuard can use. "
+            f"{label}: '{url_without_password(url)}' is not a database URL GoodToLoad can use. "
             "Start it with postgresql:// or mysql://."
         ]
     if parts.password and not allow_password:
@@ -136,7 +136,7 @@ def query_problem(query: object) -> str | None:
     if ";" in text:
         return "query must be a single statement, with no ; in the middle."
     if not re.match(r"(?is)^(select|with)\b", text):
-        return "query must be a SELECT (or WITH ... SELECT). DataGuard only reads."
+        return "query must be a SELECT (or WITH ... SELECT). GoodToLoad only reads."
     return None
 
 
@@ -339,7 +339,7 @@ class Database:
         with self.session() as session:
             if query is not None:
                 body = strip_sql_comments(query).strip().rstrip(";")
-                statement = text(f"SELECT * FROM ({body}) AS dataguard_query LIMIT {limit + 1}")
+                statement = text(f"SELECT * FROM ({body}) AS goodtoload_query LIMIT {limit + 1}")
                 what = f"{self.connection.kind} query"
             else:
                 assert table is not None
@@ -478,7 +478,7 @@ def make_read_only(session: Any) -> None:
 
 def create_engine(connection: Connection):  # noqa: ANN201 - a SQLAlchemy Engine
     driver, kind, extra = BACKENDS[connection.scheme]
-    install = f"pip install 'dataguard-quality-auditor[{extra}]'"
+    install = f"pip install 'goodtoload[{extra}]'"
     try:
         from sqlalchemy import create_engine as sqlalchemy_engine
         from sqlalchemy.engine import make_url
@@ -680,7 +680,7 @@ def load_database_datasets(
 
 def load_from(database: Database, name: str, config: dict[str, Any]) -> Any:
     """One dataset: a table (all of it, or the rows matching where) or a query."""
-    from dataguard.engine import LoadedDataset
+    from goodtoload.engine import LoadedDataset
 
     table_name = config.get("table")
     table, partial = database.read(

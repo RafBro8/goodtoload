@@ -3,7 +3,7 @@
  *
  * A browser can't connect to a database, so the website writes the command
  * instead: the visitor fills in where the database is (never the password),
- * copies one line, and dataguard connect does the rest on their machine. This
+ * copies one line, and goodtoload connect does the rest on their machine. This
  * only builds text. Nothing typed here is sent anywhere.
  */
 
@@ -27,10 +27,10 @@ export const DB_KINDS: Record<DbKind, { label: string; port: number; extra: stri
   mysql: { label: "MySQL, MariaDB", port: 3306, extra: "mysql", sslQuery: "ssl-mode=REQUIRED" },
 };
 
-/** What is fetched from PyPI: DataGuard with the right database driver. */
-export const packageSpec = (kind: DbKind) => `dataguard-quality-auditor[${DB_KINDS[kind].extra}]`;
+/** What is fetched from PyPI: GoodToLoad with the right database driver. */
+export const packageSpec = (kind: DbKind) => `goodtoload[${DB_KINDS[kind].extra}]`;
 
-/** Mac and Linux: uv fetches Python and DataGuard in one go. */
+/** Mac and Linux: uv fetches Python and GoodToLoad in one go. */
 export const INSTALL_UV = "curl -LsSf https://astral.sh/uv/install.sh | sh";
 
 /**
@@ -40,15 +40,15 @@ export const INSTALL_UV = "curl -LsSf https://astral.sh/uv/install.sh | sh";
  */
 export const INSTALL_PYTHON = "winget install -e --id Python.Python.3.12";
 
-/** Windows: DataGuard itself, once, into the user's own Python folder. */
+/** Windows: GoodToLoad itself, once, into the user's own Python folder. */
 export const installCommand = (kind: DbKind) => `py -m pip install --user "${packageSpec(kind)}"`;
 
-/** How DataGuard is started: through uvx on Mac and Linux, py on Windows. */
+/** How GoodToLoad is started: through uvx on Mac and Linux, py on Windows. */
 const run = (kind: DbKind, os: Os) =>
-  // python -m rather than the dataguard program: some company laptops only
+  // python -m rather than the goodtoload program: some company laptops only
   // let approved programs run, and python is approved where a freshly
-  // installed dataguard.exe isn't.
-  os === "windows" ? "py -m dataguard" : `uvx --from "${packageSpec(kind)}" python -m dataguard`;
+  // installed goodtoload.exe isn't.
+  os === "windows" ? "py -m goodtoload" : `uvx --from "${packageSpec(kind)}" python -m goodtoload`;
 
 // What each box may hold. Anything else could break the command's quoting,
 // so it's flagged rather than silently changed.
@@ -87,7 +87,7 @@ export const isComplete = (form: DbForm) =>
   Boolean(form.host.trim() && form.database.trim() && form.user.trim()) && Object.keys(formProblems(form)).length === 0;
 
 /**
- * postgresql://reader@db.example.com/shop, as dataguard connect reads it:
+ * postgresql://reader@db.example.com/shop, as goodtoload connect reads it:
  * user and database name escaped, the port only when it isn't the usual one.
  */
 export function databaseUrl(form: DbForm): string {

@@ -106,7 +106,7 @@ export function Results({ title, backLabel, outcome, onBack, onRerun, onRunRules
           <p className="mt-0.5 text-sm opacity-80">
             {passed
               ? outcome.rulesOrigin === "suggested"
-                ? "None of the problems DataGuard looked for turned up. See What we checked for the full list."
+                ? "None of the problems GoodToLoad looked for turned up. See What we checked for the full list."
                 : "Every row in every file passed every check."
               : `${report.issueCount} ${report.issueCount === 1 ? "problem needs" : "problems need"} fixing first. Start with the critical ones: they break imports and links between files.`}
           </p>

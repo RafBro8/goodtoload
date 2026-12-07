@@ -5,8 +5,8 @@ from pathlib import Path
 
 from openpyxl import Workbook
 
-from dataguard.engine import run_config
-from dataguard.infer import suggest_config
+from goodtoload.engine import run_config
+from goodtoload.infer import suggest_config
 
 MESSY = """customer_id,email,status,joined,zip,total
 C-001,ann@example.com,Active,01/15/2026,60448,120.00

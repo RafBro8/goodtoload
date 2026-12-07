@@ -7,7 +7,7 @@ from datetime import UTC, datetime
 from html import escape
 from pathlib import Path
 
-from dataguard.engine import AuditResult, DataIssue
+from goodtoload.engine import AuditResult, DataIssue
 
 
 def write_reports(
@@ -63,7 +63,7 @@ def render_html_report(result: AuditResult, description: str = SAMPLE_DESCRIPTIO
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>DataGuard Quality Audit</title>
+  <title>GoodToLoad Quality Audit</title>
   <style>
     :root {{
       color: #14212b;
@@ -102,7 +102,7 @@ def render_html_report(result: AuditResult, description: str = SAMPLE_DESCRIPTIO
   <main>
     <section class="hero">
       <div>
-        <div class="eyebrow">DataGuard Quality Auditor</div>
+        <div class="eyebrow">GoodToLoad Quality Auditor</div>
         <h1>Audit status: {escape(result.status)}</h1>
         <p>{escape(description)}</p>
       </div>

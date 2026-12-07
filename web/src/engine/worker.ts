@@ -1,6 +1,6 @@
 /// <reference lib="webworker" />
 /**
- * Runs DataGuard's own Python engine in the browser, via Pyodide (Python
+ * Runs GoodToLoad's own Python engine in the browser, via Pyodide (Python
  * compiled to WebAssembly), in a worker so the page never freezes while
  * Python starts or an audit runs. Nothing is sent to a server: the files
  * being checked stay on the visitor's computer.
@@ -30,12 +30,12 @@ const BRIDGE = `
 import json, shutil, sys
 from pathlib import Path
 sys.path.insert(0, "/app")
-from dataguard.engine import config_base_dir, load_config, load_dataset, run_config
-from dataguard.loaders import UnsupportedFileError
-from dataguard.reporting import render_html_report, to_report_dict
+from goodtoload.engine import config_base_dir, load_config, load_dataset, run_config
+from goodtoload.loaders import UnsupportedFileError
+from goodtoload.reporting import render_html_report, to_report_dict
 
 UPLOAD_DESCRIPTION = (
-    "DataGuard checked these files using checks chosen from the data itself: the shape of "
+    "GoodToLoad checked these files using checks chosen from the data itself: the shape of "
     "each file, duplicates, IDs, email addresses, dates, numbers and spelling."
 )
 
@@ -72,7 +72,7 @@ def audit(rules_path, rules_text=None):
     """Runs a sample: with its own rules file, or with the visitor's edit of
     it ("try breaking a rule"). Edited rules are checked first, the same way
     a visitor's rules for their own files are."""
-    from dataguard.rulesfile import RulesError, check_rules, dump_rules, parse_rules
+    from goodtoload.rulesfile import RulesError, check_rules, dump_rules, parse_rules
     path = Path(rules_path)
     base = config_base_dir(path)
     try:
@@ -112,8 +112,8 @@ def audit_files(folder, names_json, rules_text=None):
     """Checks the visitor's files. The rules come from, in order: what they
     edited on the page, a rules file they dropped in with the data, or the
     engine's suggestions."""
-    from dataguard.infer import suggest_config
-    from dataguard.rulesfile import RulesError, check_rules, dump_rules, match_sources, parse_rules
+    from goodtoload.infer import suggest_config
+    from goodtoload.rulesfile import RulesError, check_rules, dump_rules, match_sources, parse_rules
     base = Path(folder)
     names = json.loads(names_json)
     rules_files = [n for n in names if n.lower().endswith((".yml", ".yaml"))]

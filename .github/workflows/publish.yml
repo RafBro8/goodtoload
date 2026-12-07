@@ -1,4 +1,4 @@
-# Publishes DataGuard to PyPI when a GitHub release is published.
+# Publishes GoodToLoad to PyPI when a GitHub release is published.
 #
 # Uses PyPI trusted publishing: PyPI trusts this workflow, in this repository,
 # running in the "pypi" environment, so there is no API token stored anywhere.
@@ -53,7 +53,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: pypi
-      url: https://pypi.org/project/dataguard-quality-auditor/
+      url: https://pypi.org/project/goodtoload/
     permissions:
       id-token: write
     steps:

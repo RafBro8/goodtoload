@@ -20,8 +20,8 @@ from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from typing import Any
 
-from dataguard.engine import EMAIL_PATTERN, LoadedDataset, load_dataset
-from dataguard.loaders import (
+from goodtoload.engine import EMAIL_PATTERN, LoadedDataset, load_dataset
+from goodtoload.loaders import (
     EXCEL_SUFFIXES,
     JSON_SUFFIXES,
     SQLITE_SUFFIXES,

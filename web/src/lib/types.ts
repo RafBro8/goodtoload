@@ -1,7 +1,7 @@
 /** The engine's severities, worst first. */
 export type Severity = "CRITICAL" | "HIGH" | "MEDIUM" | "LOW";
 
-/** One problem the engine found. Shape of DataIssue in src/dataguard/engine.py. */
+/** One problem the engine found. Shape of DataIssue in src/goodtoload/engine.py. */
 export interface Issue {
   dataset: string;
   rule: string;
@@ -13,7 +13,7 @@ export interface Issue {
   actual_value: string | null;
 }
 
-/** The engine's JSON report (to_report_dict in src/dataguard/reporting.py). */
+/** The engine's JSON report (to_report_dict in src/goodtoload/reporting.py). */
 export interface Report {
   generatedAt: string;
   status: "PASSED" | "FAILED";

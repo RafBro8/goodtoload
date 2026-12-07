@@ -79,7 +79,7 @@ describe("marksFor", () => {
 
 describe("reportName", () => {
   it("makes a tidy file name from the sample and the date", () => {
-    expect(reportName("Messy store data", new Date("2026-11-28T10:00:00Z"))).toBe("dataguard-messy-store-data-2026-11-28");
+    expect(reportName("Messy store data", new Date("2026-11-28T10:00:00Z"))).toBe("goodtoload-messy-store-data-2026-11-28");
   });
 });
 

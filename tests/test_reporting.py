@@ -3,8 +3,8 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from dataguard.engine import run_audit
-from dataguard.reporting import to_report_dict, write_reports
+from goodtoload.engine import run_audit
+from goodtoload.reporting import to_report_dict, write_reports
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -36,7 +36,7 @@ def test_write_reports_creates_json_and_html_files(tmp_path: Path) -> None:
 
     assert report["status"] == "FAILED"
     assert report["issueCount"] == 16
-    assert "DataGuard Quality Auditor" in html
+    assert "GoodToLoad Quality Auditor" in html
     assert "Quality score" in html
     assert "CUST-999" in html
 

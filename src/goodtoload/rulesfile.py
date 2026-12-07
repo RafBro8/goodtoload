@@ -14,8 +14,8 @@ from typing import Any
 
 import yaml
 
-from dataguard.databases import connection_problems, query_problem
-from dataguard.engine import DATE_FORMAT_LABELS, parse_calculation
+from goodtoload.databases import connection_problems, query_problem
+from goodtoload.engine import DATE_FORMAT_LABELS, parse_calculation
 
 FIELD_KEYS = {
     "required",
@@ -68,7 +68,7 @@ def parse_rules(text: str) -> dict[str, Any]:
 
 
 FILE_HEADER = (
-    "# DataGuard rules. Keep this file next to the data it checks, or drop it\n"
+    "# GoodToLoad rules. Keep this file next to the data it checks, or drop it\n"
     "# in with the data on the website, and the same checks run again.\n"
 )
 
@@ -131,7 +131,7 @@ def check_dataset(
     if not dataset.get("source") and not dataset.get("database"):
         problems.append(f"{name}: needs a 'source', the file it checks.")
     for unknown in sorted(set(dataset) - DATASET_KEYS):
-        problems.append(f"{name}: '{unknown}' is not a setting DataGuard knows.")
+        problems.append(f"{name}: '{unknown}' is not a setting GoodToLoad knows.")
 
     if dataset.get("primary_key"):
         column_exists(dataset["primary_key"], "the ID column")
@@ -250,13 +250,13 @@ def check_field(label: str, rules: dict[str, Any]) -> list[str]:
         return [f"{label}: its checks should be listed underneath it."]
 
     problems = [
-        f"{label}: '{unknown}' is not a check DataGuard knows."
+        f"{label}: '{unknown}' is not a check GoodToLoad knows."
         for unknown in sorted(set(rules) - FIELD_KEYS)
     ]
     kind = rules.get("type")
     if kind is not None and kind not in TYPES:
         problems.append(
-            f"{label}: type '{kind}' is not one DataGuard knows. Use {', '.join(TYPES)}."
+            f"{label}: type '{kind}' is not one GoodToLoad knows. Use {', '.join(TYPES)}."
         )
     if "format" in rules and rules["format"] not in DATE_FORMAT_LABELS:
         options = ", ".join(DATE_FORMAT_LABELS)
