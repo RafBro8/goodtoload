@@ -48,10 +48,13 @@ def count_checks(config):
         checks += len(cfg.get("relationships", [])) + len(cfg.get("row_rules", []))
     return checks
 
-def describe(config, base, result, description=None):
-    datasets = {}
+def describe(config, base, result, description=None, ask=False):
+    """The outcome the page shows. With ask, also the questions about checks
+    the rules leave out (see infer.open_questions), for a visitor's own files."""
+    datasets, loaded = {}, {}
     for name, cfg in config.get("datasets", {}).items():
         data = load_dataset(name, base / cfg["source"], cfg.get("sheet"), cfg.get("table"))
+        loaded[name] = data
         datasets[name] = {
             "source": cfg["source"],
             "sheet": cfg.get("sheet"),
@@ -66,6 +69,13 @@ def describe(config, base, result, description=None):
         "datasets": datasets,
         "checkCount": count_checks(config),
     }
+    if ask:
+        from goodtoload.infer import open_questions
+        out["questions"] = [
+            {"id": q["id"], "dataset": q["dataset"], "column": q["column"], "question": q["question"],
+             "notChecked": q["not_checked"], "patch": q["patch"]}
+            for q in open_questions(config, loaded)
+        ]
     return json.dumps(out)
 
 def audit(rules_path, rules_text=None):
@@ -141,7 +151,7 @@ def audit_files(folder, names_json, rules_text=None):
         say("Checking every row")
         result = run_config(config, base)
         say(f"Found {len(result.issues):,} {'problem' if len(result.issues) == 1 else 'problems'} in {result.rows_checked:,} rows. Preparing the results")
-        out = json.loads(describe(config, base, result, UPLOAD_DESCRIPTION))
+        out = json.loads(describe(config, base, result, UPLOAD_DESCRIPTION, ask=origin in ("suggested", "custom")))
         out.update({"rules": config, "rulesYaml": dump_rules(config), "rulesOrigin": origin})
         return json.dumps(out)
     except RulesError as error:

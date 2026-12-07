@@ -1,4 +1,4 @@
-import type { DatasetRules, FieldRules, Relationship, RowRule, RulesConfig } from "./types";
+import type { DatasetRules, FieldRules, Question, Relationship, RowRule, RulesConfig } from "./types";
 
 /** What a column holds, as the form offers it. "text" means no type check. */
 export type Kind = "text" | "decimal" | "date" | "email";
@@ -168,3 +168,25 @@ export function tidyRules(rules: RulesConfig): RulesConfig {
 
 /** A deep copy, so editing the form never changes the rules that last ran. */
 export const cloneRules = (rules: RulesConfig): RulesConfig => JSON.parse(JSON.stringify(rules)) as RulesConfig;
+
+/**
+ * The rules with every "yes" applied: a question either names the column that
+ * identifies each row, or adds checks to one column. A type change goes
+ * through withKind, so settings that only fit the old type are dropped.
+ */
+export function applyAnswers(rules: RulesConfig, yes: Question[]): RulesConfig {
+  const next = cloneRules(rules);
+  for (const q of yes) {
+    const dataset = next.datasets[q.dataset];
+    if (!dataset) continue;
+    if ("primary_key" in q.patch) {
+      dataset.primary_key = q.patch.primary_key;
+      continue;
+    }
+    const fields = (dataset.fields ??= {});
+    const current = fields[q.column] ?? {};
+    const retyped = q.patch.field.type ? withKind(current, q.patch.field.type) : current;
+    fields[q.column] = { ...retyped, ...q.patch.field };
+  }
+  return next;
+}

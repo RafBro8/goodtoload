@@ -133,7 +133,8 @@ export function Home({ onRun, onFiles }: { onRun: (s: Scenario) => void; onFiles
             Good To Load
             <span className="block bg-linear-to-r from-teal-700 via-teal-600 to-cyan-600 bg-clip-text pb-1 text-transparent">Data</span>
           </h1>
-          <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-slate-600">
+          <p className="mt-4 text-xl font-semibold text-slate-800 sm:text-2xl">Catch bad data before it costs you.</p>
+          <p className="mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-slate-600">
             Check your spreadsheets, exports and data files before you upload them. GoodToLoad tells you exactly which row and cell to fix, so bad data never reaches your store, your books or your new system.
           </p>
           <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">

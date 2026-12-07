@@ -37,7 +37,7 @@ def test_write_reports_creates_json_and_html_files(tmp_path: Path) -> None:
     assert report["status"] == "FAILED"
     assert report["issueCount"] == 16
     assert "GoodToLoad Quality Auditor" in html
-    assert "Quality score" in html
+    assert "Rows that passed every check" in html
     assert "CUST-999" in html
 
 

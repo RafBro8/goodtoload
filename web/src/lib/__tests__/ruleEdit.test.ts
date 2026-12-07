@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import {
+  applyAnswers,
   calculationOf,
   calculationRule,
   guessCalculation,
@@ -14,6 +15,7 @@ import {
 } from "../ruleEdit";
 import { describeChecks } from "../checks";
 import { filesTitle, vetFiles } from "../upload";
+import type { Question } from "../types";
 
 describe("withKind", () => {
   it("drops the settings that only made sense for the old kind", () => {
@@ -138,5 +140,44 @@ describe("a calculation guess with no total column", () => {
     const rules = { source: "i.csv", fields: { quantity: { type: "decimal" as const }, unit_price: { type: "decimal" as const } } };
     const guess = guessCalculation(rules, ["order_id", "sku", "quantity", "unit_price"]);
     expect(new Set([guess.field, guess.left, guess.right]).size).toBe(3);
+  });
+});
+
+describe("applyAnswers", () => {
+  const rules = {
+    datasets: {
+      orders: {
+        source: "orders.csv",
+        fields: { email: { required: true, consistent_case: true }, price: { type: "decimal" as const } },
+      },
+    },
+  };
+  const ask = (column: string, patch: Question["patch"]): Question => ({
+    id: column,
+    dataset: "orders",
+    column,
+    question: "",
+    notChecked: "",
+    patch,
+  });
+
+  it("sets the ID column and adds the checks to each column", () => {
+    const next = applyAnswers(rules, [
+      ask("customer_id", { primary_key: "customer_id" }),
+      ask("email", { field: { type: "email" } }),
+      ask("price", { field: { min: 0 } }),
+      ask("ordered", { field: { type: "date", format: "%m/%d/%Y", not_future: true } }),
+    ]);
+    const orders = next.datasets.orders;
+    expect(orders.primary_key).toBe("customer_id");
+    // An email is checked as an email; the spelling check was for categories.
+    expect(orders.fields?.email).toEqual({ required: true, type: "email" });
+    expect(orders.fields?.price).toEqual({ type: "decimal", min: 0 });
+    expect(orders.fields?.ordered).toEqual({ type: "date", format: "%m/%d/%Y", not_future: true });
+  });
+
+  it("leaves the rules that ran untouched", () => {
+    applyAnswers(rules, [ask("price", { field: { min: 0 } })]);
+    expect(rules.datasets.orders.fields.price).toEqual({ type: "decimal" });
   });
 });

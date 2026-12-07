@@ -107,7 +107,7 @@ def render_html_report(result: AuditResult, description: str = SAMPLE_DESCRIPTIO
         <p>{escape(description)}</p>
       </div>
       <div class="score {status_class}">
-        <span>Quality score</span>
+        <span>Rows that passed every check</span>
         <strong>{result.quality_score:.2f}%</strong>
         <span>{len(result.issues)} issue(s) found</span>
       </div>

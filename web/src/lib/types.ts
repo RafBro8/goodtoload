@@ -106,5 +106,23 @@ export interface AuditOutcome {
   rulesYaml?: string;
   /** Where those rules came from. */
   rulesOrigin?: "suggested" | "custom" | "file" | "sample" | "sample-edited";
+  /** For a visitor's own files: checks the rules leave out, asked as yes/no. */
+  questions?: Question[];
   durationMs: number;
+}
+
+/**
+ * A check the suggestions could not decide on their own, because the column
+ * was too messy to be sure, asked instead. A yes applies the patch.
+ */
+export interface Question {
+  /** Stable across runs, so a "no" stays answered. */
+  id: string;
+  dataset: string;
+  column: string;
+  /** The sentence to ask, e.g. "Should every customer_id be different, one per row?" */
+  question: string;
+  /** The same as a phrase, for "Not checked yet: ...". */
+  notChecked: string;
+  patch: { primary_key: string } | { field: FieldRules };
 }

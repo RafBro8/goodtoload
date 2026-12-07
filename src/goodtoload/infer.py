@@ -64,6 +64,9 @@ PAST_DATE_NAME = re.compile(
     re.IGNORECASE,
 )
 EMAIL_NAME = re.compile(r"e-?mail", re.IGNORECASE)
+DATE_NAME = re.compile(
+    r"date|(^|[\s_-])(day|dob)$|_at$|_on$|" + PAST_DATE_NAME.pattern, re.IGNORECASE
+)
 
 
 def suggest_config(paths: list[Path], base_dir: Path) -> dict[str, Any]:
@@ -267,3 +270,137 @@ def is_number(value: str) -> bool:
 
 def share(values: list[Any], test: Any) -> float:
     return sum(1 for value in values if test(value)) / len(values) if values else 0.0
+
+
+# ---------------------------------------------------------------------------
+# Questions: what the suggestions could not decide on their own.
+#
+# The suggestions only switch a check on when the data overwhelmingly asks
+# for it. That keeps false alarms down, but it has a blind spot: a column
+# that is messy enough is never given the check that would catch its mess.
+# An "amount" column that is 80% numbers gets no number check, so its words
+# and negatives go unreported, and a clean result would mean less than it
+# seems. Where a column's name says what it should hold and no check covers
+# it, the person is asked instead, and the answer decides.
+
+#: Fewer filled values than this, and a question would be a guess about nothing.
+MIN_FOR_QUESTION = 2
+
+
+def open_questions(
+    config: dict[str, Any], loaded: dict[str, LoadedDataset]
+) -> list[dict[str, Any]]:
+    """Yes/no questions about checks the rules leave out, each with the change
+    to the rules that a yes makes.
+
+    Every question has: id (stable across runs, so a "no" can be remembered),
+    dataset, column, question (the sentence to ask), not_checked (the same
+    thing as a phrase, for "Not checked yet: ..."), and patch: either
+    {"primary_key": column} or {"field": {checks to add to the column}}.
+    """
+    questions: list[dict[str, Any]] = []
+    for name, rules in config.get("datasets", {}).items():
+        dataset = loaded.get(name)
+        if dataset is None or not dataset.rows:
+            continue
+        fields = rules.get("fields") or {}
+        linked = {r.get("field") for r in rules.get("relationships") or []}
+
+        def ask(
+            column: str,
+            kind: str,
+            question: str,
+            not_checked: str,
+            patch: dict[str, Any],
+            name: str = name,
+        ) -> None:
+            questions.append(
+                {
+                    "id": f"{name}\u0000{column}\u0000{kind}",
+                    "dataset": name,
+                    "column": column,
+                    "question": question,
+                    "not_checked": not_checked,
+                    "patch": patch,
+                }
+            )
+
+        if not rules.get("primary_key"):
+            for column in dataset.columns:
+                if ID_NAME.search(column.strip()) and column not in linked:
+                    if len(filled_values(dataset, column)) >= MIN_FOR_QUESTION:
+                        ask(
+                            column,
+                            "unique",
+                            f"Should every {column} be different, one per row?",
+                            f"whether every {column} is different",
+                            {"primary_key": column},
+                        )
+                    break  # only the first ID-like column can be the row's own ID
+
+        for column in dataset.columns:
+            if column == rules.get("primary_key") or column in linked:
+                continue
+            checks = fields.get(column) or {}
+            kind = checks.get("type")
+            values = filled_values(dataset, column)
+            if len(values) < MIN_FOR_QUESTION:
+                continue
+
+            if EMAIL_NAME.search(column):
+                if kind != "email":
+                    ask(
+                        column,
+                        "email",
+                        f"Should every {column} be a real email address, like name@example.com?",
+                        f"whether {column} holds real email addresses",
+                        {"field": {"type": "email"}},
+                    )
+            elif NON_NEGATIVE_NAME.search(column) and not LABEL_NAME.search(column):
+                if kind is None:
+                    ask(
+                        column,
+                        "number",
+                        f"Should {column} always be a number, and never negative?",
+                        f"whether {column} is a number that is not negative",
+                        {"field": {"type": "decimal", "min": 0}},
+                    )
+                elif kind == "decimal" and "min" not in checks:
+                    ask(
+                        column,
+                        "not_negative",
+                        f"Should {column} never be negative?",
+                        f"whether {column} is ever negative",
+                        {"field": {"min": 0}},
+                    )
+            elif DATE_NAME.search(column) and kind is None:
+                date_format = likeliest_date_format(values)
+                if date_format:
+                    patch: dict[str, Any] = {"type": "date"}
+                    if date_format != "%Y-%m-%d":
+                        patch["format"] = date_format
+                    if PAST_DATE_NAME.search(column):
+                        patch["not_future"] = True
+                    example = datetime(2026, 3, 31).strftime(date_format)
+                    future = " and never in the future" if "not_future" in patch else ""
+                    ask(
+                        column,
+                        "date",
+                        f"Should {column} always be a real date, written like {example}{future}?",
+                        f"whether {column} holds real dates",
+                        {"field": patch},
+                    )
+    return questions
+
+
+def filled_values(dataset: LoadedDataset, column: str) -> list[str]:
+    return [v for v in (row.get(column, "").strip() for row in dataset.rows) if v]
+
+
+def likeliest_date_format(values: list[str]) -> str | None:
+    """The date format most values are written in, as long as at least half
+    are dates at all: below that, the column holds something else."""
+    sample = spread(values, SAMPLE)
+    scored = [(share(sample, lambda v, f=f: parses_as_date(v, f)), f) for f in DATE_FORMATS]
+    best_share, best = max(scored, key=lambda pair: pair[0])  # the first, on a tie
+    return best if best_share >= 0.5 else None

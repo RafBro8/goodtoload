@@ -1,14 +1,16 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, CircleCheck, ClipboardCheck, Download, FileJson, ListFilter, RotateCcw, Table2, TriangleAlert } from "lucide-react";
 import { countBy, datasetLabel, datasetNoun, NO_FILTERS, type IssueChange, type IssueFilters } from "../lib/analysis";
 import { downloadText, reportName } from "../lib/download";
 import { ruleInfo, SEVERITIES, SEVERITY_LABEL } from "../lib/rules";
-import type { AuditOutcome, Issue } from "../lib/types";
+import { applyAnswers } from "../lib/ruleEdit";
+import type { AuditOutcome, Issue, Question } from "../lib/types";
 import { Card, ScoreRing, SEVERITY_STYLE } from "../components/ui";
 import { IssueList } from "../components/results/IssueList";
 import { IssueDrawer } from "../components/results/IssueDrawer";
 import { DataView } from "../components/results/DataView";
-import { ChecksView } from "../components/results/ChecksView";
+import { ChangeSummary, ChecksView } from "../components/results/ChecksView";
+import { QuickQuestions } from "../components/results/QuickQuestions";
 
 interface Props {
   title: string;
@@ -27,6 +29,14 @@ interface Props {
 
 type Tab = "issues" | "data" | "checks";
 
+/** "whether a, whether b and whether c", or the first three and how many more. */
+export function notCheckedList(questions: Question[]): string {
+  const shown = questions.slice(0, 3).map((q) => q.notChecked);
+  const more = questions.length - shown.length;
+  if (more > 0) return `${shown.join(", ")} and ${more} more`;
+  return shown.length > 1 ? `${shown.slice(0, -1).join(", ")} and ${shown[shown.length - 1]}` : shown.join("");
+}
+
 export function Results({ title, backLabel, outcome, onBack, onRerun, onRunRules, onResetRules, change }: Props) {
   const { report, datasets } = outcome;
   const issues = report.issues;
@@ -35,6 +45,18 @@ export function Results({ title, backLabel, outcome, onBack, onRerun, onRunRules
   const [filters, setFilters] = useState<IssueFilters>(NO_FILTERS);
   const [selected, setSelected] = useState<Issue | null>(null);
   const [focus, setFocus] = useState<{ dataset: string; row: number } | null>(null);
+  // Questions answered "no" stay answered when the files run again.
+  const [dismissed, setDismissed] = useState<ReadonlySet<string>>(new Set());
+  // Whether the results showing came from answering the questions, so what
+  // the answers changed is shown next to them.
+  const answering = useRef(false);
+  const [fromAnswers, setFromAnswers] = useState(false);
+  useEffect(() => {
+    setFromAnswers(answering.current);
+    answering.current = false;
+  }, [outcome]);
+  const open = (outcome.questions ?? []).filter((q) => !dismissed.has(q.id));
+  const tone = !passed ? "fail" : open.length ? "unsure" : "pass";
 
   const byFile = useMemo(() => countBy(issues, (i) => i.dataset), [issues]);
   const byRule = useMemo(() => countBy(issues, (i) => i.rule), [issues]);
@@ -42,6 +64,15 @@ export function Results({ title, backLabel, outcome, onBack, onRerun, onRunRules
   const noun = datasetNoun(datasets);
   const name = reportName(title, new Date(report.generatedAt));
   const editable = outcome.rules && outcome.rulesYaml && outcome.rulesOrigin && onRunRules;
+
+  const answer = async (yes: Question[], no: Question[]): Promise<string[] | null> => {
+    if (no.length) setDismissed((d) => new Set([...d, ...no.map((q) => q.id)]));
+    if (!yes.length || !outcome.rules || !onRunRules) return null;
+    answering.current = true;
+    const problems = await onRunRules(JSON.stringify(applyAnswers(outcome.rules, yes)));
+    if (problems) answering.current = false;
+    return problems;
+  };
 
   const showFiltered = (f: Partial<IssueFilters>) => {
     setFilters({ ...NO_FILTERS, ...f });
@@ -95,31 +126,56 @@ export function Results({ title, backLabel, outcome, onBack, onRerun, onRunRules
       {/* Verdict */}
       <div
         className={`mt-6 flex items-start gap-4 rounded-2xl p-5 ring-1 ${
-          passed ? "bg-emerald-50 text-emerald-950 ring-emerald-200" : "bg-rose-50 text-rose-950 ring-rose-200"
+          tone === "pass"
+            ? "bg-emerald-50 text-emerald-950 ring-emerald-200"
+            : tone === "unsure"
+              ? "bg-amber-50 text-amber-950 ring-amber-200"
+              : "bg-rose-50 text-rose-950 ring-rose-200"
         }`}
       >
-        <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ${passed ? "bg-emerald-600" : "bg-rose-600"} text-white`}>
+        <span
+          className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ${
+            tone === "pass" ? "bg-emerald-600" : tone === "unsure" ? "bg-amber-500" : "bg-rose-600"
+          } text-white`}
+        >
           {passed ? <CircleCheck className="h-5 w-5" aria-hidden="true" /> : <TriangleAlert className="h-5 w-5" aria-hidden="true" />}
         </span>
         <div>
-          <p className="text-lg font-bold">{passed ? "Ready to use" : "Not ready to use yet"}</p>
+          <p className="text-lg font-bold">
+            {tone === "pass" ? "Good to load" : tone === "unsure" ? "Looks good so far" : "Not good to load yet"}
+          </p>
           <p className="mt-0.5 text-sm opacity-80">
             {passed
-              ? outcome.rulesOrigin === "suggested"
-                ? "None of the problems GoodToLoad looked for turned up. See What we checked for the full list."
-                : "Every row in every file passed every check."
+              ? `No problems found in the ${outcome.checkCount} ${outcome.checkCount === 1 ? "check" : "checks"} that ran.`
               : `${report.issueCount} ${report.issueCount === 1 ? "problem needs" : "problems need"} fixing first. Start with the critical ones: they break imports and links between files.`}
+            {tone === "pass" && editable && " See What we checked for the full list."}
           </p>
+          {open.length > 0 && (
+            <p className="mt-1.5 text-sm">
+              <span className="font-semibold">Not checked yet:</span> {notCheckedList(open)}.{" "}
+              <a href="#questions" className="font-semibold underline underline-offset-2">
+                {open.length === 1 ? "Answer one quick question" : `Answer ${open.length} quick questions`}
+              </a>{" "}
+              to check {open.length === 1 ? "it" : "them"} too.
+            </p>
+          )}
         </div>
       </div>
 
+      {fromAnswers && change && (
+        <div className="mt-5">
+          <ChangeSummary change={change} what="Your answers" />
+        </div>
+      )}
+      {open.length > 0 && editable && <QuickQuestions questions={open} showDataset={fileCount > 1} onAnswer={answer} />}
+
       {/* Numbers */}
-      <div className="mt-5 grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <Card className="col-span-2 flex items-center gap-5 p-5 lg:col-span-1">
+      <div className="mt-5 grid grid-cols-2 gap-4 lg:grid-cols-5">
+        <Card className="col-span-2 flex items-center gap-5 p-5">
           <ScoreRing score={report.qualityScore} size={96} />
           <div>
-            <p className="text-sm font-semibold">Quality score</p>
-            <p className="mt-0.5 text-xs leading-relaxed text-slate-500">The share of rows with no problems: 80 means eight rows in ten are clean.</p>
+            <p className="text-sm font-semibold">Rows that passed every check</p>
+            <p className="mt-0.5 text-xs leading-relaxed text-slate-500">80 means eight rows in ten passed.</p>
           </div>
         </Card>
         {[

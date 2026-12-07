@@ -152,15 +152,15 @@ function describeIssue(i: Issue): string {
  * point of changing a rule is which problems appear or disappear; without
  * this, all a visitor sees is one number going from 16 to 15.
  */
-function ChangeSummary({ change }: { change: IssueChange }) {
+export function ChangeSummary({ change, what = "Your change" }: { change: IssueChange; what?: string }) {
   const { removed, added, before, after } = change;
   const diff = after - before;
   const headline =
     removed.length === 0 && added.length === 0
-      ? `Your change did not alter the results: the same ${after} ${after === 1 ? "problem is" : "problems are"} flagged.`
+      ? `${what} did not alter the results: the same ${after} ${after === 1 ? "problem is" : "problems are"} flagged.`
       : diff === 0
-        ? `Your change swapped which problems are flagged (still ${after}).`
-        : `Your change: ${Math.abs(diff)} ${diff < 0 ? "fewer" : "more"} ${Math.abs(diff) === 1 ? "problem" : "problems"} (${before} → ${after}).`;
+        ? `${what} swapped which problems are flagged (still ${after}).`
+        : `${what}: ${Math.abs(diff)} ${diff < 0 ? "fewer" : "more"} ${Math.abs(diff) === 1 ? "problem" : "problems"} (${before} → ${after}).`;
   const list = (title: string, items: Issue[], tone: string) =>
     items.length > 0 && (
       <div className="mt-3">

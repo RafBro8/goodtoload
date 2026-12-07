@@ -70,6 +70,26 @@ test("changing a check and running again updates the results", async ({ page }) 
   await expect(page.getByText("You have edited these checks.", { exact: false })).toBeVisible();
 });
 
+test("a messy column is asked about rather than passed, and a yes checks it", async ({ page }) => {
+  // Too messy for the suggestions to be sure of: no check covers these columns.
+  const csv = ["customer_id,email,amount", "C-1,ann@example.com,10", "C-1,bob@example,N/A", "C-2,x,ten", "C-2,y,-5", "C-3,z,12", ""].join("\n");
+  await upload(page, { name: "payments.csv", mimeType: "text/csv", buffer: Buffer.from(csv) });
+
+  await expect(page.getByText("Looks good so far")).toBeVisible();
+  await expect(page.getByText(/Not checked yet: whether every customer_id is different/)).toBeVisible();
+
+  await page.getByRole("group", { name: "Should every customer_id be different, one per row?" }).getByRole("button", { name: "Yes" }).click();
+  await page.getByRole("group", { name: /Should every email be a real email address/ }).getByRole("button", { name: "Yes" }).click();
+  await page.getByRole("group", { name: "Should amount always be a number, and never negative?" }).getByRole("button", { name: "No" }).click();
+  await page.getByRole("button", { name: "Check again with my answers" }).click();
+
+  // Two repeated IDs and four bad emails; amount was answered no, so it stays unchecked and unasked.
+  await expect(page.getByText("Not good to load yet")).toBeVisible();
+  await problems(page, 6);
+  await expect(page.getByText("Your answers: 6 more problems (0 → 6).")).toBeVisible();
+  await expect(page.getByRole("region", { name: "Quick questions" })).toHaveCount(0);
+});
+
 test("sheets can be linked and totals checked without writing a rules file", async ({ page }) => {
   // Nothing in bakery.xlsx says its sheets are linked, so out of the box
   // neither the made-up customer nor the wrong total is flagged.
