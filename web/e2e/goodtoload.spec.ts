@@ -70,6 +70,27 @@ test("changing a check and running again updates the results", async ({ page }) 
   await expect(page.getByText("You have edited these checks.", { exact: false })).toBeVisible();
 });
 
+test("problems in your own file come with an offer to fix them, and the links carry nothing about the file", async ({ page }) => {
+  await upload(page, CSV);
+  await problems(page, 10);
+
+  const offer = page.getByRole("region", { name: "Want us to fix it?" });
+  await expect(offer).toBeVisible();
+  // Fixed addresses: no file name, count or value rides along in the link.
+  await expect(offer.getByRole("link", { name: "Get a fixed quote" })).toHaveAttribute(
+    "href",
+    "https://goodlookingdigital.com/contact?service=data-health-check#quote",
+  );
+  await expect(offer.getByRole("link", { name: "How it works" })).toHaveAttribute("href", "https://goodlookingdigital.com/services/data-health-check");
+  // A new tab, so the results here are not lost.
+  await expect(offer.getByRole("link", { name: "Get a fixed quote" })).toHaveAttribute("target", "_blank");
+
+  // The made-up samples are not anyone's data to fix.
+  await page.goto("/?sample=messy");
+  await problems(page, 16);
+  await expect(page.getByRole("region", { name: "Want us to fix it?" })).toHaveCount(0);
+});
+
 test("a messy column is asked about rather than passed, and a yes checks it", async ({ page }) => {
   // Too messy for the suggestions to be sure of: no check covers these columns.
   const csv = ["customer_id,email,amount", "C-1,ann@example.com,10", "C-1,bob@example,N/A", "C-2,x,ten", "C-2,y,-5", "C-3,z,12", ""].join("\n");

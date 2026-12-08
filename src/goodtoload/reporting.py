@@ -47,6 +47,9 @@ def to_report_dict(result: AuditResult) -> dict[str, object]:
     }
 
 
+#: Where a report with problems points anyone who wants them fixed for them.
+HELP_URL = "https://goodlookingdigital.com/services/data-health-check"
+
 SAMPLE_DESCRIPTION = (
     "Automated validation checked ecommerce customer, product, order, and shipment data "
     "for schema and business-rule issues."
@@ -92,6 +95,8 @@ def render_html_report(result: AuditResult, description: str = SAMPLE_DESCRIPTIO
     .badge {{ border-radius: 999px; display: inline-block; font-size: 12px; font-weight: 800; padding: 5px 9px; }}
     .critical {{ background: #ffe1e1; color: #8f1d1d; }}
     .high {{ background: #fff0d1; color: #8a5200; }}
+    .help {{ margin-top: 28px; font-size: 14px; }}
+    .help a {{ color: #14636d; font-weight: 700; }}
     @media (max-width: 850px) {{
       .hero, .grid {{ grid-template-columns: 1fr; }}
       h1 {{ font-size: 32px; }}
@@ -141,10 +146,21 @@ def render_html_report(result: AuditResult, description: str = SAMPLE_DESCRIPTIO
         </tbody>
       </table>
     </section>
+    {render_help(result)}
   </main>
 </body>
 </html>
 """
+
+
+def render_help(result: AuditResult) -> str:
+    """One line at the end of a report with problems: who can fix them."""
+    if not result.issues:
+        return ""
+    return (
+        '<p class="help">Want these fixed for you? Good Looking Digital can clean them up '
+        f'and hand back files ready to load: <a href="{HELP_URL}">{HELP_URL[8:]}</a></p>'
+    )
 
 
 def render_metric_card(label: str, value: int) -> str:

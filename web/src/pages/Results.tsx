@@ -11,6 +11,7 @@ import { IssueDrawer } from "../components/results/IssueDrawer";
 import { DataView } from "../components/results/DataView";
 import { ChangeSummary, ChecksView } from "../components/results/ChecksView";
 import { QuickQuestions } from "../components/results/QuickQuestions";
+import { FixItCard } from "../components/results/FixItCard";
 
 interface Props {
   title: string;
@@ -234,6 +235,9 @@ export function Results({ title, backLabel, outcome, onBack, onRerun, onRunRules
           })}
         </div>
       )}
+
+      {/* The visitor's own files have problems: offer to fix them. Not for the samples. */}
+      {issues.length > 0 && outcome.rulesOrigin && !outcome.rulesOrigin.startsWith("sample") && <FixItCard />}
 
       {/* Details */}
       <section id="details" className="mt-10 scroll-mt-20">

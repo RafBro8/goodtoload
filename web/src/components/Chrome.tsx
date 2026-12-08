@@ -1,3 +1,4 @@
+import { HEALTH_CHECK_URL } from "../lib/help";
 import { Github } from "lucide-react";
 import { Logo } from "./ui";
 
@@ -48,6 +49,10 @@ export function Footer() {
           Designed &amp; Built by{" "}
           <a href="https://goodlookingdigital.com" className="font-semibold text-slate-700 hover:text-teal-700">
             Good Looking Digital
+          </a>
+          <span aria-hidden="true"> · </span>
+          <a href={HEALTH_CHECK_URL} target="_blank" rel="noopener" className="hover:text-teal-700">
+            Data fixed for you
           </a>
         </p>
       </div>

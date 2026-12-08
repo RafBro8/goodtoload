@@ -39,6 +39,8 @@ def test_write_reports_creates_json_and_html_files(tmp_path: Path) -> None:
     assert "GoodToLoad Quality Auditor" in html
     assert "Rows that passed every check" in html
     assert "CUST-999" in html
+    # Problems were found, so the report says who can fix them.
+    assert "goodlookingdigital.com/services/data-health-check" in html
 
 
 def test_clean_report_shows_passed_status(tmp_path: Path) -> None:
@@ -53,3 +55,5 @@ def test_clean_report_shows_passed_status(tmp_path: Path) -> None:
     assert report["qualityScore"] == 100.0
     assert report["issueCount"] == 0
     assert "Audit status: PASSED" in html
+    # Nothing to fix, so nothing on offer.
+    assert "data-health-check" not in html
