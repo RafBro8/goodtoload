@@ -79,7 +79,7 @@ test("problems in your own file come with an offer to fix them, and the links ca
   // Fixed addresses: no file name, count or value rides along in the link.
   await expect(offer.getByRole("link", { name: "Get a fixed quote" })).toHaveAttribute(
     "href",
-    "https://goodlookingdigital.com/contact?service=data-health-check#quote",
+    "https://goodlookingdigital.com/contact?service=data-health-check&from=goodtoload#quote",
   );
   await expect(offer.getByRole("link", { name: "How it works" })).toHaveAttribute("href", "https://goodlookingdigital.com/services/data-health-check");
   // A new tab, so the results here are not lost.
@@ -89,6 +89,51 @@ test("problems in your own file come with an offer to fix them, and the links ca
   await page.goto("/?sample=messy");
   await problems(page, 16);
   await expect(page.getByRole("region", { name: "Want us to fix it?" })).toHaveCount(0);
+});
+
+/**
+ * Stands in for GLD's /api/notify-me, so a test run never adds to the real
+ * list. Answers the CORS preflight too, as GLD does for goodtoload.com.
+ */
+async function fakeSignups(page: Page, reply: { status: number; body: object }) {
+  const sent: unknown[] = [];
+  await page.route("https://goodlookingdigital.com/api/notify-me", async (route) => {
+    const headers = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "Content-Type", "Access-Control-Allow-Methods": "POST, OPTIONS" };
+    if (route.request().method() === "OPTIONS") return route.fulfill({ status: 204, headers });
+    sent.push(route.request().postDataJSON());
+    return route.fulfill({ status: reply.status, headers, contentType: "application/json", body: JSON.stringify(reply.body) });
+  });
+  return sent;
+}
+
+test("the signup sends the email address and nothing else, and only when asked", async ({ page }) => {
+  const sent = await fakeSignups(page, { status: 200, body: { ok: true } });
+  await upload(page, CSV);
+  await problems(page, 10);
+
+  const box = page.getByRole("region", { name: "Automatic checks" });
+  await expect(box).toBeVisible();
+  await expect(box.getByText("Only the email address you type is sent")).toBeVisible();
+  await expect(box.getByRole("link", { name: "How it is handled" })).toHaveAttribute("href", "https://goodlookingdigital.com/privacy#goodtoload");
+  // Checking a file sent nothing.
+  expect(sent).toEqual([]);
+
+  await box.getByLabel("Your email address").fill("ana@example.com");
+  await box.getByRole("button", { name: "Tell me" }).click();
+  await expect(box.getByRole("status")).toContainText("You will hear from us once");
+  // The address and the list name. No file name, count or value.
+  expect(sent).toEqual([{ email: "ana@example.com", list: "goodtoload-alerts", website: "" }]);
+});
+
+test("a signup GLD turns down says why, and can be tried again", async ({ page }) => {
+  await fakeSignups(page, { status: 422, body: { ok: false, message: "That does not look like an email address." } });
+  await page.goto("/");
+
+  const box = page.getByRole("region", { name: "Automatic checks" });
+  await box.getByLabel("Your email address").fill("not-an-address");
+  await box.getByRole("button", { name: "Tell me" }).click();
+  await expect(box.getByRole("alert")).toHaveText("That does not look like an email address.");
+  await expect(box.getByRole("button", { name: "Tell me" })).toBeEnabled();
 });
 
 test("a messy column is asked about rather than passed, and a yes checks it", async ({ page }) => {

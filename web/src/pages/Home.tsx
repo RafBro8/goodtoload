@@ -18,6 +18,7 @@ import { SAMPLE_FILES, SCENARIOS, type Scenario } from "../lib/scenarios";
 import { UploadCard } from "../components/UploadCard";
 import { Card } from "../components/ui";
 import { DatabaseSection } from "../components/DatabaseSection";
+import { NotifySignup } from "../components/NotifySignup";
 
 const CHECKS: { icon: ComponentType<{ className?: string }>; title: string; text: string; tone: string }[] = [
   { icon: Copy, title: "Duplicates", text: "The same customer, product or order listed twice.", tone: "bg-violet-50 text-violet-600 ring-violet-100" },
@@ -273,6 +274,12 @@ export function Home({ onRun, onFiles }: { onRun: (s: Scenario) => void; onFiles
       </section>
 
       <DatabaseSection />
+
+      <section className="bg-slate-50 pb-24">
+        <div className="mx-auto max-w-3xl px-4 sm:px-6">
+          <NotifySignup />
+        </div>
+      </section>
     </main>
   );
 }

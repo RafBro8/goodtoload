@@ -12,6 +12,7 @@ import { DataView } from "../components/results/DataView";
 import { ChangeSummary, ChecksView } from "../components/results/ChecksView";
 import { QuickQuestions } from "../components/results/QuickQuestions";
 import { FixItCard } from "../components/results/FixItCard";
+import { NotifySignup } from "../components/NotifySignup";
 
 interface Props {
   title: string;
@@ -238,6 +239,8 @@ export function Results({ title, backLabel, outcome, onBack, onRerun, onRunRules
 
       {/* The visitor's own files have problems: offer to fix them. Not for the samples. */}
       {issues.length > 0 && outcome.rulesOrigin && !outcome.rulesOrigin.startsWith("sample") && <FixItCard />}
+      {/* Their own files, problems or not: the moment automatic checks make sense. */}
+      {outcome.rulesOrigin && !outcome.rulesOrigin.startsWith("sample") && <NotifySignup className="mt-5" />}
 
       {/* Details */}
       <section id="details" className="mt-10 scroll-mt-20">
