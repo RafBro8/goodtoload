@@ -566,6 +566,18 @@ def friendly_error(
             f"To read the password from an environment variable instead, put "
             f"password: env:VARIABLE_NAME under connections.{connection.name}."
         )
+    elif connecting and "certificate verify failed" in lowered:
+        # sslmode=verify-full or ssl-mode=VERIFY_IDENTITY, and the server's
+        # certificate failed. The database was reached, so the usual "check
+        # the host and firewall" would send people the wrong way.
+        hint = (
+            " The connection reached the database, but its certificate could not be "
+            "checked: it was not issued by an authority this computer trusts, or not "
+            "for this host name. Some hosts sign their own certificates; if yours "
+            "does, add its certificate authority to this computer's trusted ones. "
+            "Or use sslmode=require (ssl-mode=REQUIRED for MySQL), which stays "
+            "encrypted without the check."
+        )
     elif connecting:
         hint = (
             " Check the host, port and database name, and that this computer can reach "

@@ -28,6 +28,7 @@ from goodtoload.databases import (
     connection_problems,
     create_engine,
     db_text,
+    friendly_error,
     no_key_log,
     query_problem,
     resolve_connection,
@@ -467,6 +468,29 @@ def test_a_wrong_password_is_explained_without_showing_it(shop: str) -> None:
     assert message.startswith("Could not connect to the ")
     assert "Check the user name and the password (from env:SHOP_PW)" in message
     assert "wrong-password-123" not in message
+
+
+@pytest.mark.parametrize(
+    "driver_says",
+    [
+        # pg8000: the SSL error itself
+        "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: "
+        "unable to get local issuer certificate (_ssl.c:1010)",
+        # PyMySQL wraps it, and a wrong host name reads differently
+        "Can't connect to MySQL server on 'db.example.com' ([SSL: CERTIFICATE_VERIFY_FAILED] "
+        "certificate verify failed: Hostname mismatch, certificate is not valid for "
+        "'db.example.com'. (_ssl.c:1010))",
+    ],
+)
+def test_a_refused_certificate_is_explained_as_one(driver_says: str) -> None:
+    connection = Connection("shop", "postgresql://reader@db.example.com/shop", None, "")
+
+    message = str(friendly_error(OSError(driver_says), connection, connecting=True))
+
+    assert "its certificate could not be checked" in message
+    assert "sslmode=require" in message
+    # The database answered, so the usual advice would send people the wrong way.
+    assert "firewall" not in message
 
 
 def test_validate_with_a_database_from_the_command_line(
