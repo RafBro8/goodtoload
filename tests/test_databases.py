@@ -12,6 +12,7 @@ The same tests run against real PostgreSQL and MySQL when their URLs are set
 from __future__ import annotations
 
 import os
+import sys
 from datetime import date
 from pathlib import Path
 
@@ -468,6 +469,28 @@ def test_a_wrong_password_is_explained_without_showing_it(shop: str) -> None:
     assert message.startswith("Could not connect to the ")
     assert "Check the user name and the password (from env:SHOP_PW)" in message
     assert "wrong-password-123" not in message
+
+
+@pytest.mark.parametrize(
+    ("url", "install"),
+    [
+        ("postgresql://reader@db.example.com/shop", "pip install 'goodtoload[postgres]'"),
+        ("mysql://reader@db.example.com/shop", "pip install 'goodtoload[mysql]'"),
+        ("sqlite:///shop.db", "pip install SQLAlchemy"),
+    ],
+)
+def test_missing_packages_name_the_command_that_installs_them(
+    url: str, install: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # As if SQLAlchemy were not installed: importing it fails.
+    monkeypatch.setitem(sys.modules, "sqlalchemy", None)
+    connection = Connection("shop", url, None, "")
+
+    with pytest.raises(DatabaseError) as raised:
+        create_engine(connection)
+
+    assert str(raised.value).endswith(install)
+    assert "None" not in str(raised.value)
 
 
 @pytest.mark.parametrize(

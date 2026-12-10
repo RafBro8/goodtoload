@@ -478,7 +478,9 @@ def make_read_only(session: Any) -> None:
 
 def create_engine(connection: Connection):  # noqa: ANN201 - a SQLAlchemy Engine
     driver, kind, extra = BACKENDS[connection.scheme]
-    install = f"pip install 'goodtoload[{extra}]'"
+    # SQLite is built into Python, so it has no extra of its own: SQLAlchemy
+    # is the only missing piece.
+    install = f"pip install 'goodtoload[{extra}]'" if extra else "pip install SQLAlchemy"
     try:
         from sqlalchemy import create_engine as sqlalchemy_engine
         from sqlalchemy.engine import make_url

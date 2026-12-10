@@ -38,6 +38,18 @@ test("the messy sample finds its problems and scores its clean rows", async ({ p
   await expect(page.getByText("55", { exact: true })).toBeVisible();
 });
 
+test("checking a file asks no one but the site and the engine's download for anything", async ({ page }) => {
+  const hosts = new Set<string>();
+  page.on("request", (request) => hosts.add(new URL(request.url()).host));
+  await upload(page, CSV);
+  await problems(page, 10);
+  // The fonts came with the site rather than from a font service.
+  expect(await page.evaluate(() => document.fonts.check('16px "Inter Variable"'))).toBe(true);
+
+  const site = new URL(page.url()).host;
+  expect([...hosts].filter((host) => host !== site && host !== "cdn.jsdelivr.net")).toEqual([]);
+});
+
 test("a semicolon CSV saved by Excel on Windows is read and checked", async ({ page }) => {
   await upload(page, CSV);
 
