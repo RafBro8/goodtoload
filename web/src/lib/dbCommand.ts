@@ -20,11 +20,19 @@ export interface DbForm {
   tables: string;
   /** Hosted databases (Supabase, Neon, RDS, PlanetScale) usually insist on it. */
   ssl: boolean;
+  /**
+   * Also check the server's certificate, so nobody can quietly answer in the
+   * database's place. Only means anything with ssl on. Checked against the
+   * authorities the visitor's own computer already trusts.
+   */
+  verify: boolean;
 }
 
-export const DB_KINDS: Record<DbKind, { label: string; port: number; extra: string; sslQuery: string }> = {
-  postgresql: { label: "PostgreSQL", port: 5432, extra: "postgres", sslQuery: "sslmode=require" },
-  mysql: { label: "MySQL, MariaDB", port: 3306, extra: "mysql", sslQuery: "ssl-mode=REQUIRED" },
+// Each database spells the two levels its own way: encrypted only, or
+// encrypted with the certificate checked against the server's name.
+export const DB_KINDS: Record<DbKind, { label: string; port: number; extra: string; sslQuery: string; verifyQuery: string }> = {
+  postgresql: { label: "PostgreSQL", port: 5432, extra: "postgres", sslQuery: "sslmode=require", verifyQuery: "sslmode=verify-full" },
+  mysql: { label: "MySQL, MariaDB", port: 3306, extra: "mysql", sslQuery: "ssl-mode=REQUIRED", verifyQuery: "ssl-mode=VERIFY_IDENTITY" },
 };
 
 /** What is fetched from PyPI: GoodToLoad with the right database driver. */
@@ -95,7 +103,7 @@ export function databaseUrl(form: DbForm): string {
   const port = form.port.trim() && Number(form.port) !== kind.port ? `:${Number(form.port)}` : "";
   const user = encodeURIComponent(form.user.trim() || "user");
   const database = encodeURIComponent(form.database.trim() || "database");
-  const query = form.ssl ? `?${kind.sslQuery}` : "";
+  const query = form.ssl ? `?${form.verify ? kind.verifyQuery : kind.sslQuery}` : "";
   return `${form.kind}://${user}@${form.host.trim() || "host"}${port}/${database}${query}`;
 }
 

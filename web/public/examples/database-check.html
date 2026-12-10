@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Example database check - GoodToLoad</title>
+  <meta name="description" content="A real GoodToLoad report from checking a made-up bakery's PostgreSQL database, including two orders that point at a customer and a product that do not exist.">
+  <link rel="canonical" href="https://goodtoload.com/examples/database-check.html">
+  <style>
+    :root {
+      color: #14212b;
+      background: #f5f7f8;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    body { margin: 0; }
+    main { max-width: 1160px; margin: 0 auto; padding: 40px 24px; }
+    .eyebrow { color: #60717f; font-size: 13px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+    h1 { margin: 8px 0 12px; font-size: 42px; line-height: 1.05; }
+    p { color: #425466; }
+    .hero, .card, table { background: #fff; border: 1px solid #d8e2e7; border-radius: 8px; box-shadow: 0 20px 50px rgba(35, 55, 70, .08); }
+    .hero { display: grid; grid-template-columns: 1fr 280px; gap: 24px; padding: 28px; margin-bottom: 24px; }
+    .score { border-radius: 8px; padding: 24px; color: #fff; background: #14636d; }
+    .score.failed { background: #8f1d1d; }
+    .score.passed { background: #14733f; }
+    .score strong { display: block; font-size: 42px; margin-top: 8px; }
+    .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px; }
+    .card { padding: 20px; }
+    .card strong { display: block; font-size: 28px; margin-top: 8px; }
+    .section { margin-top: 28px; }
+    table { width: 100%; border-collapse: collapse; overflow: hidden; }
+    th, td { border-bottom: 1px solid #e6edf0; padding: 14px; text-align: left; vertical-align: top; }
+    th { background: #eef4f6; color: #334b5c; font-size: 13px; text-transform: uppercase; }
+    tr:last-child td { border-bottom: none; }
+    .badge { border-radius: 999px; display: inline-block; font-size: 12px; font-weight: 800; padding: 5px 9px; }
+    .critical { background: #ffe1e1; color: #8f1d1d; }
+    .high { background: #fff0d1; color: #8a5200; }
+    .help { margin-top: 28px; font-size: 14px; }
+    .example { background: #e8f4f3; border: 1px solid #b9dcd8; border-radius: 8px; padding: 18px 22px; margin-bottom: 24px; }
+    .example p { margin: 6px 0 0; color: #23404a; font-size: 14px; line-height: 1.55; }
+    .example strong { color: #14212b; }
+    .example a { color: #14636d; font-weight: 700; }
+    .help a { color: #14636d; font-weight: 700; }
+    @media (max-width: 850px) {
+      .hero, .grid { grid-template-columns: 1fr; }
+      h1 { font-size: 32px; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="example" aria-label="About this example">
+      <strong>This is an example.</strong> Maple Street Bakery is made up. This is the report <code>goodtoload connect</code> wrote after checking
+      its PostgreSQL database, exactly as it came out.
+      <p><strong>The broken links:</strong> order O1003 belongs to customer C099 and order O1004 is for product COF-09, and neither exists. The database
+      was told about these links after the old orders were already in, so it never noticed them.</p>
+      <p><strong>The fix:</strong> give each order the customer and product it was really for, then run the same check again. The saved checks run it in
+      one command, and a clean run turns this page green.</p>
+      <p><a href="/#databases">Check your own database &rarr;</a></p>
+    </section>
+    <section class="hero">
+      <div>
+        <div class="eyebrow">GoodToLoad Quality Auditor</div>
+        <h1>Audit status: FAILED</h1>
+        <p>Checked 3 tables in the PostgreSQL database &quot;bakery&quot; on localhost as reader.</p>
+      </div>
+      <div class="score failed">
+        <span>Rows that passed every check</span>
+        <strong>72.41%</strong>
+        <span>8 issue(s) found</span>
+      </div>
+    </section>
+
+    <section class="grid" aria-label="Audit summary">
+      <article class="card"><span>Datasets</span><strong>3</strong></article>
+      <article class="card"><span>Rows Checked</span><strong>29</strong></article>
+      <article class="card"><span>Critical</span><strong>2</strong></article>
+      <article class="card"><span>High</span><strong>4</strong></article>
+    </section>
+
+    <section class="section">
+      <div class="eyebrow">Dataset Breakdown</div>
+      <table>
+        <thead><tr><th>Dataset</th><th>Issues</th></tr></thead>
+        <tbody>
+          <tr><td>customers</td><td>5</td></tr>
+<tr><td>orders</td><td>3</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="section">
+      <div class="eyebrow">Issue Details</div>
+      <table>
+        <thead>
+          <tr><th>Severity</th><th>Dataset</th><th>Row</th><th>Field</th><th>Rule</th><th>Message</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><span class="badge high">HIGH</span></td><td>customers</td><td>customer_id C003</td><td>email</td><td>required_value</td><td>Field &#x27;email&#x27; is required.</td></tr>
+<tr><td><span class="badge high">HIGH</span></td><td>customers</td><td>customer_id C004</td><td>email</td><td>email_format</td><td>&#x27;david.kim@example&#x27; does not look like an email address.</td></tr>
+<tr><td><span class="badge low">LOW</span></td><td>customers</td><td>customer_id C006</td><td>city</td><td>extra_spaces</td><td>Value &#x27; Mokena&#x27; has a space before it.</td></tr>
+<tr><td><span class="badge high">HIGH</span></td><td>customers</td><td>customer_id C009</td><td>joined</td><td>not_future</td><td>Date &#x27;2027-03-01&#x27; cannot be in the future.</td></tr>
+<tr><td><span class="badge medium">MEDIUM</span></td><td>customers</td><td>customer_id C008</td><td>city</td><td>inconsistent_spelling</td><td>&#x27;MOKENA&#x27; is written differently from &#x27;Mokena&#x27;, which appears 2 times.</td></tr>
+<tr><td><span class="badge high">HIGH</span></td><td>orders</td><td>order_id O1010</td><td>order_date</td><td>date_type</td><td>Value &#x27;next Tuesday&#x27; must use YYYY-MM-DD date format.</td></tr>
+<tr><td><span class="badge critical">CRITICAL</span></td><td>orders</td><td>order_id O1003</td><td>customer_id</td><td>relationship_exists</td><td>Value &#x27;C099&#x27; does not exist in customers.customer_id.</td></tr>
+<tr><td><span class="badge critical">CRITICAL</span></td><td>orders</td><td>order_id O1004</td><td>sku</td><td>relationship_exists</td><td>Value &#x27;COF-09&#x27; does not exist in products.sku.</td></tr>
+        </tbody>
+      </table>
+    </section>
+    <p class="help">Want these fixed for you? Good Looking Digital can clean them up and hand back files ready to load: <a href="https://goodlookingdigital.com/services/data-health-check">goodlookingdigital.com/services/data-health-check</a></p>
+  </main>
+</body>
+</html>

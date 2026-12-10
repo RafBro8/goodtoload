@@ -9,6 +9,7 @@ const form = (patch: Partial<DbForm> = {}): DbForm => ({
   user: "reader",
   tables: "",
   ssl: false,
+  verify: false,
   ...patch,
 });
 
@@ -17,6 +18,13 @@ describe("the database command", () => {
     expect(databaseUrl(form())).toBe("postgresql://reader@db.example.com/shop");
     expect(databaseUrl(form({ kind: "mysql", port: "3307", ssl: true }))).toBe("mysql://reader@db.example.com:3307/shop?ssl-mode=REQUIRED");
     expect(databaseUrl(form({ port: "5432", ssl: true }))).toBe("postgresql://reader@db.example.com/shop?sslmode=require");
+  });
+
+  it("checks the server's certificate when asked, in each database's own spelling", () => {
+    expect(databaseUrl(form({ ssl: true, verify: true }))).toBe("postgresql://reader@db.example.com/shop?sslmode=verify-full");
+    expect(databaseUrl(form({ kind: "mysql", ssl: true, verify: true }))).toBe("mysql://reader@db.example.com/shop?ssl-mode=VERIFY_IDENTITY");
+    // A certificate check means nothing without encryption, so on its own it changes nothing.
+    expect(databaseUrl(form({ verify: true }))).toBe("postgresql://reader@db.example.com/shop");
   });
 
   it("escapes a user or database name that would break the URL", () => {

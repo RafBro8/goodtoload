@@ -278,6 +278,13 @@ test("the database section writes the command, and nothing typed leaves the page
     '"mysql://auditor@db.acme-internal.test/orders_live?ssl-mode=REQUIRED" --tables orders,customers',
   );
   await expect(section.getByText(/goodtoload\[mysql\]/).first()).toBeVisible();
+  // Checking the certificate is offered only once the connection is encrypted.
+  await section.getByLabel(/encrypted connection/).uncheck();
+  await expect(section.getByLabel(/server.s certificate/)).toBeHidden();
+  await section.getByLabel(/encrypted connection/).check();
+  await section.getByLabel(/server.s certificate/).check();
+  await expect(section.getByText(/python -m goodtoload connect/)).toContainText("orders_live?ssl-mode=VERIFY_IDENTITY");
+  await section.getByLabel(/server.s certificate/).uncheck();
   // Windows uses python.org's Python, which Smart App Control lets run.
   await section.getByRole("tab", { name: "Windows" }).click();
   await expect(section.getByText("winget install -e --id Python.Python.3.12")).toBeVisible();
@@ -289,4 +296,17 @@ test("the database section writes the command, and nothing typed leaves the page
   await expect(section.getByRole("button", { name: "Copy the check command" })).toBeHidden();
 
   expect(requested.filter((r) => r.includes("acme-internal") || r.includes("auditor")), "requests carrying what was typed").toEqual([]);
+});
+
+test("the example database check is a real report, with its broken links explained", async ({ page, context }) => {
+  await page.goto("/#databases");
+  const [report] = await Promise.all([context.waitForEvent("page"), page.getByRole("link", { name: /See an example database check/ }).click()]);
+  await report.waitForLoadState();
+  await expect(report).toHaveURL(/\/examples\/database-check\.html$/);
+  await expect(report.getByText("This is an example.")).toBeVisible();
+  await expect(report.getByRole("heading", { level: 1 })).toHaveText("Audit status: FAILED");
+  await expect(report.getByText("Value 'C099' does not exist in customers.customer_id.")).toBeVisible();
+  await expect(report.getByText("Value 'COF-09' does not exist in products.sku.")).toBeVisible();
+  await report.getByRole("link", { name: /Check your own database/ }).click();
+  await expect(report.locator("#databases")).toBeVisible();
 });

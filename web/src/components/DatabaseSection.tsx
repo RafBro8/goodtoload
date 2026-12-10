@@ -15,7 +15,7 @@ import {
 } from "../lib/dbCommand";
 import { Card } from "./ui";
 
-const EMPTY: DbForm = { kind: "postgresql", host: "", port: "", database: "", user: "", tables: "", ssl: false };
+const EMPTY: DbForm = { kind: "postgresql", host: "", port: "", database: "", user: "", tables: "", ssl: false, verify: false };
 
 const PROMISES: { icon: typeof KeyRound; title: string; text: string }[] = [
   {
@@ -34,6 +34,9 @@ const PROMISES: { icon: typeof KeyRound; title: string; text: string }[] = [
     text: "It picks checks from your data, opens the report in your browser, and saves the checks to run again, by hand or every night in CI.",
   },
 ];
+
+/** A real report, written by goodtoload connect against a made-up bakery's database. */
+const EXAMPLE_REPORT = "/examples/database-check.html";
 
 /** What a run looks like, so the visitor knows what they're about to see. */
 const TERMINAL = [
@@ -106,6 +109,12 @@ export function DatabaseSection() {
               ))}
             </pre>
           </figure>
+          <p className="mt-4 text-sm">
+            <a href={EXAMPLE_REPORT} target="_blank" rel="noopener" className="font-semibold text-teal-700 underline-offset-2 hover:underline">
+              See an example database check &rarr;
+            </a>
+            <span className="mt-0.5 block text-xs text-slate-500">The full report from a made-up bakery&rsquo;s PostgreSQL database, broken links included.</span>
+          </p>
         </div>
 
         <Card className="self-start p-6 sm:p-8">
@@ -161,6 +170,18 @@ export function DatabaseSection() {
                   <span className="block text-xs text-slate-500">Most hosted databases do: Supabase, Neon, Amazon RDS, PlanetScale.</span>
                 </span>
               </label>
+              {form.ssl && (
+                <label className="mt-3 ml-7 flex items-start gap-3 text-sm text-slate-700">
+                  <input type="checkbox" checked={form.verify} onChange={(e) => set({ verify: e.target.checked })} className="mt-0.5 h-4 w-4 rounded accent-teal-700" />
+                  <span>
+                    Also check the server&rsquo;s certificate
+                    <span className="block text-xs text-slate-500">
+                      Proves you are connected to your real database and not something pretending to be it. If it then will not connect, your host signs its own
+                      certificates: untick this, and the connection is still encrypted.
+                    </span>
+                  </span>
+                </label>
+              )}
             </fieldset>
           </form>
 
