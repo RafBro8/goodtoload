@@ -40,7 +40,10 @@ def test_write_reports_creates_json_and_html_files(tmp_path: Path) -> None:
     assert "Rows that passed every check" in html
     assert "CUST-999" in html
     # Problems were found, so the report says who can fix them.
-    assert "goodlookingdigital.com/services/data-health-check" in html
+    assert (
+        '<a href="https://goodlookingdigital.com/services/data-health-check?from=goodtoload">'
+        "goodlookingdigital.com/services/data-health-check</a>"
+    ) in html
 
 
 def test_clean_report_shows_passed_status(tmp_path: Path) -> None:

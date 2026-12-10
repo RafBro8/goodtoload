@@ -81,7 +81,7 @@ test("problems in your own file come with an offer to fix them, and the links ca
     "href",
     "https://goodlookingdigital.com/contact?service=data-health-check&from=goodtoload#quote",
   );
-  await expect(offer.getByRole("link", { name: "How it works" })).toHaveAttribute("href", "https://goodlookingdigital.com/services/data-health-check");
+  await expect(offer.getByRole("link", { name: "How it works" })).toHaveAttribute("href", "https://goodlookingdigital.com/services/data-health-check?from=goodtoload");
   // A new tab, so the results here are not lost.
   await expect(offer.getByRole("link", { name: "Get a fixed quote" })).toHaveAttribute("target", "_blank");
 

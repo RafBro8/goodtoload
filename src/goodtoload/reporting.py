@@ -48,7 +48,10 @@ def to_report_dict(result: AuditResult) -> dict[str, object]:
 
 
 #: Where a report with problems points anyone who wants them fixed for them.
-HELP_URL = "https://goodlookingdigital.com/services/data-health-check"
+#: The tag is the same for everyone: it tells Good Looking Digital the visit
+#: came from GoodToLoad, and nothing about the report or its data.
+HELP_PAGE = "goodlookingdigital.com/services/data-health-check"
+HELP_URL = f"https://{HELP_PAGE}?from=goodtoload"
 
 SAMPLE_DESCRIPTION = (
     "Automated validation checked ecommerce customer, product, order, and shipment data "
@@ -159,7 +162,7 @@ def render_help(result: AuditResult) -> str:
         return ""
     return (
         '<p class="help">Want these fixed for you? Good Looking Digital can clean them up '
-        f'and hand back files ready to load: <a href="{HELP_URL}">{HELP_URL[8:]}</a></p>'
+        f'and hand back files ready to load: <a href="{HELP_URL}">{HELP_PAGE}</a></p>'
     )
 
 

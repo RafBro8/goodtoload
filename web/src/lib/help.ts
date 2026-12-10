@@ -7,8 +7,12 @@
  */
 const GLD = "https://goodlookingdigital.com";
 
-/** The service page: what the data health check is and how it works. */
-export const HEALTH_CHECK_URL = `${GLD}/services/data-health-check`;
+/**
+ * The service page: what the data health check is and how it works. Tagged
+ * like the quote link below, and GLD remembers the tag for the visit, so an
+ * enquiry sent after reading this page still counts as coming from here.
+ */
+export const HEALTH_CHECK_URL = `${GLD}/services/data-health-check?from=goodtoload`;
 
 /**
  * The contact form, opened already set to a data health check quote.
