@@ -38,6 +38,36 @@ test("the messy sample finds its problems and scores its clean rows", async ({ p
   await expect(page.getByText("55", { exact: true })).toBeVisible();
 });
 
+test("the whole home page is in the HTML, for readers that never run the script", async ({ request }) => {
+  const html = await (await request.get("/")).text();
+  for (const text of ["Catch bad data before it costs you.", "Pick a sample to check", "Check a live database", "Want automatic weekly checks and alerts?"]) {
+    expect(html).toContain(text);
+  }
+});
+
+for (const [computer, userAgent, tab, other] of [
+  ["Windows", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0 Safari/537.36", "Windows", "Mac or Linux"],
+  ["a Mac", "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0 Safari/537.36", "Mac or Linux", "Windows"],
+] as const) {
+  test(`on ${computer}, the page in the HTML is taken over without being redrawn`, async ({ browser }) => {
+    const context = await browser.newContext({ userAgent });
+    const page = await context.newPage();
+    const errors: string[] = [];
+    page.on("console", (message) => message.type() === "error" && errors.push(message.text()));
+    page.on("pageerror", (error) => errors.push(error.message));
+
+    await page.goto("/");
+    // The command builder still opens on the visitor's own computer.
+    const tabs = page.locator("#databases");
+    await expect(tabs.getByRole("tab", { name: tab })).toHaveAttribute("aria-selected", "true");
+    // And React is running the page: only it can switch the tab.
+    await tabs.getByRole("tab", { name: other }).click();
+    await expect(tabs.getByRole("tab", { name: other })).toHaveAttribute("aria-selected", "true");
+    expect(errors.filter((e) => /hydrat|did not match/i.test(e))).toEqual([]);
+    await context.close();
+  });
+}
+
 test("checking a file asks no one but the site and the engine's download for anything", async ({ page }) => {
   const hosts = new Set<string>();
   page.on("request", (request) => hosts.add(new URL(request.url()).host));

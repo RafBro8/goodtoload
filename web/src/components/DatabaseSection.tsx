@@ -1,4 +1,4 @@
-import { useId, useState, type ReactNode } from "react";
+import { useId, useLayoutEffect, useState, type ReactNode } from "react";
 import { Check, Copy, Database, FileCheck2, KeyRound, ShieldCheck } from "lucide-react";
 import {
   DB_KINDS,
@@ -61,7 +61,12 @@ const TERMINAL = [
  */
 export function DatabaseSection() {
   const [form, setForm] = useState<DbForm>(EMPTY);
-  const [os, setOs] = useState<Os>(() => (typeof navigator !== "undefined" && /Win/i.test(navigator.userAgent) ? "windows" : "unix"));
+  // The page is prerendered without knowing the visitor's computer, so it
+  // starts on Mac or Linux and switches before the first paint on Windows.
+  const [os, setOs] = useState<Os>("unix");
+  useLayoutEffect(() => {
+    if (/Win/i.test(navigator.userAgent)) setOs("windows");
+  }, []);
   const problems = formProblems(form);
   const ready = isComplete(form);
   const set = (patch: Partial<DbForm>) => setForm((f) => ({ ...f, ...patch }));
