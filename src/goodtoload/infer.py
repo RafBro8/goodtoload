@@ -14,6 +14,7 @@ has, so it runs through the same engine and can be saved and edited later.
 from __future__ import annotations
 
 import re
+from collections import Counter
 from collections.abc import Callable
 from datetime import datetime
 from decimal import Decimal, InvalidOperation
@@ -328,11 +329,13 @@ def open_questions(
         if not rules.get("primary_key"):
             for column in dataset.columns:
                 if ID_NAME.search(column.strip()) and column not in linked:
-                    if len(filled_values(dataset, column)) >= MIN_FOR_QUESTION:
+                    values = filled_values(dataset, column)
+                    if len(values) >= MIN_FOR_QUESTION:
                         ask(
                             column,
                             "unique",
-                            f"Should every {column} be different, one per row?",
+                            repeat_note(column, values)
+                            + f"Should every {column} be different, one per row?",
                             f"whether every {column} is different",
                             {"primary_key": column},
                         )
@@ -391,6 +394,25 @@ def open_questions(
                         {"field": patch},
                     )
     return questions
+
+
+def repeat_note(column: str, values: list[str]) -> str:
+    """"customer_id C-1 appears 2 times. " when a value repeats, else "".
+
+    Too few rows to infer a key means the uniqueness check only exists as a
+    question, so a repeated ID would otherwise go unmentioned until the
+    question is answered. Naming the repeat makes the question answer itself.
+    """
+    counts = Counter(values)
+    repeated = [(value, n) for value, n in counts.items() if n > 1]
+    if not repeated:
+        return ""
+    value, n = max(repeated, key=lambda item: item[1])
+    others = len(repeated) - 1
+    more = ""
+    if others:
+        more = f", and {others} other {'value repeats' if others == 1 else 'values repeat'}"
+    return f"{column} {value} appears {n} times{more}. "
 
 
 def filled_values(dataset: LoadedDataset, column: str) -> list[str]:

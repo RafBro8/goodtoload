@@ -49,8 +49,8 @@ export function QuickQuestions({ questions, showDataset, onAnswer }: Props) {
             </h2>
             <p className="mt-0.5 text-sm text-slate-600">
               {questions.length === 1
-                ? "This column looks like it has a rule to follow, but too many values break the rule for GoodToLoad to be sure, so it was not checked."
-                : "These columns look like they have rules to follow, but too many values break them for GoodToLoad to be sure, so they were not checked."}{" "}
+                ? "This column looks like it has a rule to follow, but GoodToLoad could not be sure from the data alone, so it was not checked."
+                : "These columns look like they have rules to follow, but GoodToLoad could not be sure from the data alone, so they were not checked."}{" "}
               Your answers decide.
             </p>
           </div>

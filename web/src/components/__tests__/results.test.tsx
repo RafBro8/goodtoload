@@ -5,6 +5,7 @@ import userEvent from "@testing-library/user-event";
 import { IssueList } from "../results/IssueList";
 import { IssueDrawer } from "../results/IssueDrawer";
 import { DataView } from "../results/DataView";
+import { reportWithPending } from "../../pages/Results";
 import { NO_FILTERS, type IssueFilters } from "../../lib/analysis";
 import type { Dataset, Issue } from "../../lib/types";
 
@@ -55,6 +56,31 @@ describe("IssueList", () => {
   it("celebrates when there is nothing to fix", () => {
     render(<IssueList issues={[]} filters={NO_FILTERS} onFilters={() => {}} onSelect={() => {}} />);
     expect(screen.getByText("Nothing to fix")).toBeInTheDocument();
+  });
+});
+
+describe("IssueList while checks wait for an answer", () => {
+  it("says nothing was found so far, never that the data is ready", () => {
+    render(<IssueList issues={[]} pending={1} filters={NO_FILTERS} onFilters={() => {}} onSelect={() => {}} />);
+    expect(screen.getByText("Nothing to fix so far")).toBeInTheDocument();
+    expect(screen.getByText(/ready to import once you confirm which checks to run/)).toBeInTheDocument();
+    expect(screen.queryByText(/This data is ready to import\./)).not.toBeInTheDocument();
+  });
+});
+
+describe("reportWithPending", () => {
+  const q = (notChecked: string) => ({ id: notChecked, dataset: "d", column: "c", question: "?", notChecked, patch: { primary_key: "c" } });
+  const html = "<h1>Audit status: PASSED</h1><!--not-checked--><p>rest</p>";
+
+  it("fills the report's slot with the checks still waiting", () => {
+    const out = reportWithPending(html, [q("whether every customer_id is different"), q("whether email holds <real> addresses")]);
+    expect(out).toContain("Not every check has run yet.");
+    expect(out).toContain("Still to confirm: whether every customer_id is different; whether email holds &lt;real&gt; addresses.");
+    expect(out).not.toContain("<!--not-checked-->");
+  });
+
+  it("leaves the report alone when nothing is waiting", () => {
+    expect(reportWithPending(html, [])).toBe(html);
   });
 });
 

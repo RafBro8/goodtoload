@@ -31,6 +31,21 @@ interface Props {
 
 type Tab = "issues" | "data" | "checks";
 
+/**
+ * The HTML report with a note of the checks still waiting, when there are
+ * any. The engine leaves a marked slot for it, because only this page knows
+ * which questions the visitor has answered "no" to (those are not waiting).
+ */
+export function reportWithPending(html: string, open: Question[]): string {
+  if (!open.length) return html;
+  const escape = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const note =
+    '<p class="pending"><strong>Not every check has run yet.</strong> ' +
+    `Still to confirm: ${open.map((q) => escape(q.notChecked)).join("; ")}. ` +
+    "Until these are confirmed, the result above covers only the checks that ran.</p>";
+  return html.replace("<!--not-checked-->", note);
+}
+
 /** "whether a, whether b and whether c", or the first three and how many more. */
 export function notCheckedList(questions: Question[]): string {
   const shown = questions.slice(0, 3).map((q) => q.notChecked);
@@ -100,7 +115,7 @@ export function Results({ title, backLabel, outcome, onBack, onRerun, onRunRules
         <div className="flex flex-wrap gap-2">
           <button
             type="button"
-            onClick={() => downloadText(`${name}.html`, outcome.html, "text/html")}
+            onClick={() => downloadText(`${name}.html`, reportWithPending(outcome.html, open), "text/html")}
             className="inline-flex items-center gap-2 rounded-xl bg-white px-3.5 py-2 text-sm font-semibold text-slate-700 shadow-sm ring-1 ring-slate-200 hover:bg-slate-50"
           >
             <Download className="h-4 w-4" aria-hidden="true" />
@@ -144,10 +159,12 @@ export function Results({ title, backLabel, outcome, onBack, onRerun, onRunRules
         </span>
         <div>
           <p className="text-lg font-bold">
-            {tone === "pass" ? "Good to load" : tone === "unsure" ? "Looks good so far" : "Not good to load yet"}
+            {tone === "pass" ? "Good to load" : tone === "unsure" ? "Good to load once you confirm the checks" : "Not good to load yet"}
           </p>
           <p className="mt-0.5 text-sm opacity-80">
-            {passed
+            {tone === "unsure"
+              ? `No problems found in the ${outcome.checkCount} ${outcome.checkCount === 1 ? "check" : "checks"} that ran, but some checks are waiting for your answer.`
+              : passed
               ? `No problems found in the ${outcome.checkCount} ${outcome.checkCount === 1 ? "check" : "checks"} that ran.`
               : `${report.issueCount} ${report.issueCount === 1 ? "problem needs" : "problems need"} fixing first. Start with the critical ones: they break imports and links between files.`}
             {tone === "pass" && editable && " See What we checked for the full list."}
@@ -174,10 +191,12 @@ export function Results({ title, backLabel, outcome, onBack, onRerun, onRunRules
       {/* Numbers */}
       <div className="mt-5 grid grid-cols-2 gap-4 lg:grid-cols-5">
         <Card className="col-span-2 flex items-center gap-5 p-5">
-          <ScoreRing score={report.qualityScore} size={96} />
+          <ScoreRing score={report.qualityScore} size={96} pending={tone === "unsure"} />
           <div>
-            <p className="text-sm font-semibold">Rows that passed every check</p>
-            <p className="mt-0.5 text-xs leading-relaxed text-slate-500">80 means eight rows in ten passed.</p>
+            <p className="text-sm font-semibold">{tone === "unsure" ? "Rows that passed the checks that ran" : "Rows that passed every check"}</p>
+            <p className="mt-0.5 text-xs leading-relaxed text-slate-500">
+              {tone === "unsure" ? "Not final until you confirm the checks still waiting." : "80 means eight rows in ten passed."}
+            </p>
           </div>
         </Card>
         {[
@@ -268,7 +287,7 @@ export function Results({ title, backLabel, outcome, onBack, onRerun, onRunRules
         </div>
         <div className="mt-5" role="tabpanel">
           {tab === "issues" ? (
-            <IssueList issues={issues} filters={filters} onFilters={setFilters} onSelect={setSelected} />
+            <IssueList issues={issues} pending={open.length} filters={filters} onFilters={setFilters} onSelect={setSelected} />
           ) : tab === "checks" && editable ? (
             <ChecksView
               rules={outcome.rules!}

@@ -103,3 +103,29 @@ def test_a_linked_column_is_not_asked_to_be_unique(tmp_path: Path) -> None:
     ]
     loaded = {"orders": load_dataset("orders", tmp_path / "orders.csv")}
     assert "customer_id" not in {q["column"] for q in open_questions(config, loaded)}
+
+
+def test_a_tiny_file_with_a_repeated_id_says_so_in_the_question(tmp_path: Path) -> None:
+    # Two rows are too few to infer a key, so the uniqueness check is only a
+    # question. The question names the repeat, so it is not silently missed.
+    config, questions = questions_for(tmp_path, "customer_id,name\nC1,Ann\nC1,Bob\n")
+    unique = next(q for q in questions if q["id"].endswith("\u0000unique"))
+    assert unique["question"] == (
+        "customer_id C1 appears 2 times. Should every customer_id be different, one per row?"
+    )
+    assert run_config(config, tmp_path).issues == []
+
+    found = run_config(answer_yes(config, [unique]), tmp_path).issues
+    assert [(issue.field, issue.row_number) for issue in found] == [("customer_id", 3)]
+
+
+def test_the_question_counts_other_repeats_and_stays_plain_without_any(tmp_path: Path) -> None:
+    _, questions = questions_for(tmp_path, MESSY)
+    unique = next(q for q in questions if q["column"] == "customer_id")
+    assert unique["question"].startswith(
+        "customer_id C-1 appears 2 times, and 1 other value repeats. "
+    )
+
+    _, questions = questions_for(tmp_path, "customer_id,name\nC1,Ann\nC2,Bob\n")
+    unique = next(q for q in questions if q["column"] == "customer_id")
+    assert unique["question"] == "Should every customer_id be different, one per row?"

@@ -44,12 +44,13 @@ export function Card({ children, className = "" }: { children: ReactNode; classN
   return <div className={`rounded-2xl bg-white shadow-sm ring-1 ring-slate-200/80 ${className}`}>{children}</div>;
 }
 
-/** A score from 0 to 100 as a ring, coloured by how good it is. */
-export function ScoreRing({ score, size = 112 }: { score: number; size?: number }) {
+/** A score from 0 to 100 as a ring, coloured by how good it is. While checks
+ * are still waiting for an answer it stays amber: a 100 is not a pass yet. */
+export function ScoreRing({ score, size = 112, pending = false }: { score: number; size?: number; pending?: boolean }) {
   const stroke = 10;
   const r = (size - stroke) / 2;
   const c = 2 * Math.PI * r;
-  const tone = score >= 90 ? "text-emerald-500" : score >= 70 ? "text-amber-500" : "text-rose-500";
+  const tone = pending ? "text-amber-500" : score >= 90 ? "text-emerald-500" : score >= 70 ? "text-amber-500" : "text-rose-500";
   return (
     <div className="relative shrink-0" style={{ width: size, height: size }}>
       <svg width={size} height={size} className="-rotate-90" aria-hidden="true">

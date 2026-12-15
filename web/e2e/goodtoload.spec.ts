@@ -183,10 +183,12 @@ test("a messy column is asked about rather than passed, and a yes checks it", as
   const csv = ["customer_id,email,amount", "C-1,ann@example.com,10", "C-1,bob@example,N/A", "C-2,x,ten", "C-2,y,-5", "C-3,z,12", ""].join("\n");
   await upload(page, { name: "payments.csv", mimeType: "text/csv", buffer: Buffer.from(csv) });
 
-  await expect(page.getByText("Looks good so far")).toBeVisible();
+  await expect(page.getByText("Good to load once you confirm the checks")).toBeVisible();
   await expect(page.getByText(/Not checked yet: whether every customer_id is different/)).toBeVisible();
+  await expect(page.getByText("Nothing to fix so far")).toBeVisible();
+  await expect(page.getByText(/This data is ready to import\./)).toHaveCount(0);
 
-  await page.getByRole("group", { name: "Should every customer_id be different, one per row?" }).getByRole("button", { name: "Yes" }).click();
+  await page.getByRole("group", { name: "customer_id C-1 appears 2 times, and 1 other value repeats. Should every customer_id be different, one per row?" }).getByRole("button", { name: "Yes" }).click();
   await page.getByRole("group", { name: /Should every email be a real email address/ }).getByRole("button", { name: "Yes" }).click();
   await page.getByRole("group", { name: "Should amount always be a number, and never negative?" }).getByRole("button", { name: "No" }).click();
   await page.getByRole("button", { name: "Check again with my answers" }).click();
@@ -196,6 +198,27 @@ test("a messy column is asked about rather than passed, and a yes checks it", as
   await problems(page, 6);
   await expect(page.getByText("Your answers: 6 more problems (0 → 6).")).toBeVisible();
   await expect(page.getByRole("region", { name: "Quick questions" })).toHaveCount(0);
+});
+
+test("two rows with the same ID are never called ready to import", async ({ page }) => {
+  const csv = ["customer_id,name", "C1,Ann", "C1,Bob", ""].join("\n");
+  await upload(page, { name: "customers.csv", mimeType: "text/csv", buffer: Buffer.from(csv) });
+
+  await expect(page.getByText("Good to load once you confirm the checks")).toBeVisible();
+  await expect(page.getByText("Good to load", { exact: true })).toHaveCount(0);
+  const question = page.getByRole("group", { name: "customer_id C1 appears 2 times. Should every customer_id be different, one per row?" });
+  await expect(question).toBeVisible();
+
+  // The downloaded report says the same: not every check has run.
+  const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Report" }).click()]);
+  const html = readFileSync(await download.path(), "utf-8");
+  expect(html).toContain("Not every check has run yet.");
+  expect(html).toContain("Still to confirm: whether every customer_id is different.");
+
+  await question.getByRole("button", { name: "Yes" }).click();
+  await page.getByRole("button", { name: "Check again with my answers" }).click();
+  await expect(page.getByText("Not good to load yet")).toBeVisible();
+  await expect(page.getByText("1 problem needs fixing first.", { exact: false })).toBeVisible();
 });
 
 test("sheets can be linked and totals checked without writing a rules file", async ({ page }) => {

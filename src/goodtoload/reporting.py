@@ -59,7 +59,17 @@ SAMPLE_DESCRIPTION = (
 )
 
 
-def render_html_report(result: AuditResult, description: str = SAMPLE_DESCRIPTION) -> str:
+#: Where a report says which checks were still waiting for confirmation. The
+#: web page fills it at download time, because only the page knows which
+#: questions the visitor has answered "no" to (those are not waiting).
+NOT_CHECKED_SLOT = "<!--not-checked-->"
+
+
+def render_html_report(
+    result: AuditResult,
+    description: str = SAMPLE_DESCRIPTION,
+    not_checked: list[str] | None = None,
+) -> str:
     severity_counts = Counter(issue.severity for issue in result.issues)
     dataset_counts = Counter(issue.dataset for issue in result.issues)
     status_class = "failed" if result.failed else "passed"
@@ -99,6 +109,8 @@ def render_html_report(result: AuditResult, description: str = SAMPLE_DESCRIPTIO
     .critical {{ background: #ffe1e1; color: #8f1d1d; }}
     .high {{ background: #fff0d1; color: #8a5200; }}
     .help {{ margin-top: 28px; font-size: 14px; }}
+    .pending {{ margin: 16px 0 0; padding: 14px 16px; border-radius: 8px; background: #fff6e0; border: 1px solid #f0d58c; color: #6b4a00; }}
+    .pending strong {{ display: block; color: #4d3500; }}
     .help a {{ color: #14636d; font-weight: 700; }}
     @media (max-width: 850px) {{
       .hero, .grid {{ grid-template-columns: 1fr; }}
@@ -113,6 +125,7 @@ def render_html_report(result: AuditResult, description: str = SAMPLE_DESCRIPTIO
         <div class="eyebrow">GoodToLoad Quality Auditor</div>
         <h1>Audit status: {escape(result.status)}</h1>
         <p>{escape(description)}</p>
+        {render_not_checked(not_checked) if not_checked else NOT_CHECKED_SLOT}
       </div>
       <div class="score {status_class}">
         <span>Rows that passed every check</span>
@@ -154,6 +167,16 @@ def render_html_report(result: AuditResult, description: str = SAMPLE_DESCRIPTIO
 </body>
 </html>
 """
+
+
+def render_not_checked(not_checked: list[str]) -> str:
+    """The note that some checks had not run, so a pass is not the whole story."""
+    items = "; ".join(escape(item) for item in not_checked)
+    return (
+        '<p class="pending"><strong>Not every check has run yet.</strong> '
+        f"Still to confirm: {items}. Until these are confirmed, the result above "
+        "covers only the checks that ran.</p>"
+    )
 
 
 def render_help(result: AuditResult) -> str:

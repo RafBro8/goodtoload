@@ -60,3 +60,18 @@ def test_clean_report_shows_passed_status(tmp_path: Path) -> None:
     assert "Audit status: PASSED" in html
     # Nothing to fix, so nothing on offer.
     assert "data-health-check" not in html
+
+
+def test_html_report_says_which_checks_had_not_run() -> None:
+    from goodtoload.reporting import NOT_CHECKED_SLOT, render_html_report
+
+    result = run_audit(ROOT / "rules" / "ecommerce.yml")
+
+    waiting = render_html_report(result, not_checked=["whether every customer_id is different"])
+    assert "Not every check has run yet." in waiting
+    assert "Still to confirm: whether every customer_id is different." in waiting
+    assert NOT_CHECKED_SLOT not in waiting
+
+    # Without a list, the slot is left for the web page to fill.
+    assert NOT_CHECKED_SLOT in render_html_report(result)
+    assert "Not every check has run yet." not in render_html_report(result)

@@ -7,6 +7,9 @@ import { SEVERITY_STYLE, SeverityBadge } from "../ui";
 
 interface Props {
   issues: Issue[];
+  /** Checks still waiting for the visitor's answer. While any are, a clean
+   * list means "nothing found so far", never "ready to import". */
+  pending?: number;
   filters: IssueFilters;
   onFilters: (f: IssueFilters) => void;
   onSelect: (issue: Issue) => void;
@@ -15,7 +18,7 @@ interface Props {
 const selectClass =
   "min-w-0 flex-1 rounded-lg border-0 bg-white py-2 pr-8 pl-3 text-sm text-slate-700 shadow-sm ring-1 ring-slate-200 focus:ring-2 focus:ring-teal-600";
 
-export function IssueList({ issues, filters, onFilters, onSelect }: Props) {
+export function IssueList({ issues, pending = 0, filters, onFilters, onSelect }: Props) {
   const shown = useMemo(() => sortIssues(filterIssues(issues, filters)), [issues, filters]);
   const bySeverity = useMemo(() => new Map(countBy(issues, (i) => i.severity)), [issues]);
   const files = useMemo(() => countBy(issues, (i) => i.dataset), [issues]);
@@ -28,8 +31,12 @@ export function IssueList({ issues, filters, onFilters, onSelect }: Props) {
         <span className="grid h-14 w-14 place-items-center rounded-2xl bg-emerald-50 text-emerald-600">
           <PartyPopper className="h-7 w-7" aria-hidden="true" />
         </span>
-        <h3 className="mt-4 text-lg font-semibold">Nothing to fix</h3>
-        <p className="mt-1 max-w-sm text-sm text-slate-600">Every row in every file passed every check. This data is ready to import.</p>
+        <h3 className="mt-4 text-lg font-semibold">{pending ? "Nothing to fix so far" : "Nothing to fix"}</h3>
+        <p className="mt-1 max-w-sm text-sm text-slate-600">
+          {pending
+            ? "Every row passed the checks that ran. The data will be ready to import once you confirm which checks to run."
+            : "Every row in every file passed every check. This data is ready to import."}
+        </p>
       </div>
     );
   }
