@@ -116,7 +116,11 @@ jobs:
           from test_databases import seed
           seed("${{ env.GOODTOLOAD_TEST_POSTGRES_URL }}")
           PY
-          goodtoload connect env:GOODTOLOAD_TEST_POSTGRES_URL --tables customers,orders --no-open --rules shop-rules.yml
+          # The shop has planted problems, so connect must report FAILED and
+          # exit 1, the same as validate. Anything else is a bug.
+          status=0
+          goodtoload connect env:GOODTOLOAD_TEST_POSTGRES_URL --tables customers,orders --no-open --rules shop-rules.yml || status=$?
+          if [ "$status" -ne 1 ]; then echo "connect should exit 1 on the planted problems, got $status"; exit 1; fi
           goodtoload validate --config shop-rules.yml --fail-under 70
 
   web:
