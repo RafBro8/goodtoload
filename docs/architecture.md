@@ -91,7 +91,7 @@ From the rules:
 The quality score is the share of rows with no problems. A problem that belongs to no single row,
 such as a missing column, counts as one bad row.
 
-- by default the CLI exits `1` when there is any problem, and `2` when the check couldn't run
+- by default the CLI (`validate` and `connect` alike) exits `1` when there is any problem, and `2` when the check couldn't run
 - `--allow-issues` exits `0` and still writes reports
 - `--fail-under N` exits `1` only when the score is below `N`
 

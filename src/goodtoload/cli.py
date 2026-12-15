@@ -99,7 +99,9 @@ def main(argv: list[str] | None = None) -> int:
         if args.command == "connect":
             from goodtoload.connect import run_connect
 
-            run_connect(
+            # Same exit codes as validate: a report that says FAILED must not
+            # look like success to a script or a pipeline.
+            result = run_connect(
                 target=args.url,
                 password_env=args.password_env,
                 tables=args.tables,
@@ -108,7 +110,7 @@ def main(argv: list[str] | None = None) -> int:
                 report_dir=args.report_dir,
                 open_report=not args.no_open,
             )
-            return 0
+            return exit_code_for(result)
     except RulesError as error:
         for problem in error.problems:
             print(f"- {problem}", file=sys.stderr)

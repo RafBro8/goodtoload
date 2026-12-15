@@ -345,6 +345,20 @@ def test_connect_suggests_checks_and_finds_the_planted_problems(
     assert found(run_config(saved, tmp_path)) == PLANTED
 
 
+def test_connect_exits_1_when_its_report_says_failed(
+    shop: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """The command, not just the function: FAILED on screen means exit 1, the
+    same as goodtoload validate, so a script cannot mistake it for success."""
+    monkeypatch.setenv("SHOP_URL", shop)
+    monkeypatch.setattr("sys.stdin.isatty", lambda: False)
+    args = ["connect", "env:SHOP_URL", "--tables", "customers,orders", "--no-open"]
+    args += ["--rules", str(tmp_path / "rules.yml"), "--report-dir", str(tmp_path / "report")]
+
+    assert main(args) == 1
+    assert "Status: FAILED" in capsys.readouterr().out
+
+
 def test_connect_asks_what_it_needs_at_a_keyboard(shop: str, tmp_path: Path) -> None:
     """No URL given: it asks which database, where, and for the password
     (hidden), then which tables. The password is in no file it writes."""

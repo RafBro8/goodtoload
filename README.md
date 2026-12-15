@@ -104,8 +104,18 @@ Issues:
 | `--fail-under N` | Exit 1 only if the quality score is below `N` |
 | `--allow-issues` | Exit 0 even when problems are found, for generating reports |
 
-By default the command exits 1 whenever anything is wrong, so it can stop a pipeline, and 2 when
-the check couldn't run at all (a mistake in the rules, a database it couldn't reach).
+**Exit codes.** Both `goodtoload validate` and `goodtoload connect` end with one of these, so a
+script or a pipeline can act on the result:
+
+| Code | Meaning |
+| --- | --- |
+| `0` | The check ran and the report says PASSED (or, with `validate --fail-under N`, the score is at least `N`; with `--allow-issues`, the check ran) |
+| `1` | The check ran and the report says FAILED (with `--fail-under N`: the score is below `N`) |
+| `2` | The check could not run at all: a mistake in the rules, a file it could not read, a database it could not reach |
+| `130` | Stopped with Ctrl+C |
+
+`connect` is the guided way to start. For a scheduled or CI check, run the rules file it saves with
+`goodtoload validate`, which also takes `--fail-under` and `--allow-issues`.
 
 **The quality score** is the share of rows with no problems: 80 means eight rows in ten are clean.
 The sample scores 55 because its sixteen problems sit on nine of its twenty rows. A problem that
