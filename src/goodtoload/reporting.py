@@ -53,10 +53,13 @@ def to_report_dict(result: AuditResult) -> dict[str, object]:
 HELP_PAGE = "goodlookingdigital.com/services/data-health-check"
 HELP_URL = f"https://{HELP_PAGE}?from=goodtoload"
 
+#: The bundled ecommerce samples only. Every other report says what it
+#: really checked, so pass a description; this neutral line is the fallback.
 SAMPLE_DESCRIPTION = (
     "Automated validation checked ecommerce customer, product, order, and shipment data "
     "for schema and business-rule issues."
 )
+DEFAULT_DESCRIPTION = "GoodToLoad checked this data against its rules."
 
 
 #: Where a report says which checks were still waiting for confirmation. The
@@ -67,7 +70,7 @@ NOT_CHECKED_SLOT = "<!--not-checked-->"
 
 def render_html_report(
     result: AuditResult,
-    description: str = SAMPLE_DESCRIPTION,
+    description: str = DEFAULT_DESCRIPTION,
     not_checked: list[str] | None = None,
 ) -> str:
     severity_counts = Counter(issue.severity for issue in result.issues)

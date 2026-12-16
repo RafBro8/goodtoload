@@ -32,7 +32,7 @@ from pathlib import Path
 sys.path.insert(0, "/app")
 from goodtoload.engine import config_base_dir, load_config, load_dataset, run_config
 from goodtoload.loaders import UnsupportedFileError
-from goodtoload.reporting import render_html_report, to_report_dict
+from goodtoload.reporting import SAMPLE_DESCRIPTION, render_html_report, to_report_dict
 
 UPLOAD_DESCRIPTION = (
     "GoodToLoad checked these files using checks chosen from the data itself: the shape of "
@@ -107,7 +107,7 @@ def audit(rules_path, rules_text=None):
             # Rules typed in the YAML view keep the visitor's own wording;
             # rules from the column form arrive as JSON and are written out.
             yaml_text = dump_rules(config) if rules_text.lstrip().startswith("{") else rules_text
-        out = json.loads(describe(config, base, run_config(config, base)))
+        out = json.loads(describe(config, base, run_config(config, base), SAMPLE_DESCRIPTION))
         out.update({"rules": config, "rulesYaml": yaml_text, "rulesOrigin": origin})
         return json.dumps(out)
     except RulesError as error:

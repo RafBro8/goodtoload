@@ -4,8 +4,9 @@ import argparse
 import sys
 from collections.abc import Callable
 from pathlib import Path
+from typing import Any
 
-from goodtoload.databases import DatabaseError
+from goodtoload.databases import ENV_PREFIX, Connection, DatabaseError
 from goodtoload.engine import AuditResult, config_base_dir, load_config, run_config
 from goodtoload.loaders import UnsupportedFileError
 from goodtoload.reporting import write_reports
@@ -134,11 +135,48 @@ def validate(args: argparse.Namespace) -> int:
     result = run_config(config, config_base_dir(args.config))
     print_result(result)
     if args.report_dir:
-        json_path, html_path = write_reports(result, args.report_dir)
+        json_path, html_path = write_reports(
+            result, args.report_dir, description=describe_checked(config, args.config)
+        )
         print()
         print(f"JSON report: {json_path}")
         print(f"HTML report: {html_path}")
     return exit_code_for(result, fail_under=args.fail_under, allow_issues=args.allow_issues)
+
+
+def describe_checked(config: dict[str, Any], rules_path: Path) -> str:
+    """What a validate report says it checked, from the rules file: 'Checked 3
+    tables in the MySQL database "bakery" on db.example.com as reader, with the
+    rules in bakery-rules.yml.' Never a password: only the host and user name."""
+    datasets = config.get("datasets") or {}
+    connections = config.get("connections") or {}
+    by_database: dict[str, list[dict[str, Any]]] = {}
+    from_files = 0
+    for dataset in datasets.values():
+        if dataset.get("database"):
+            by_database.setdefault(dataset["database"], []).append(dataset)
+        else:
+            from_files += 1
+
+    parts = []
+    for name, tables in by_database.items():
+        word = "table" if all(t.get("table") for t in tables) else "dataset"
+        value = connections.get(name)
+        url = value.get("url", "") if isinstance(value, dict) else str(value or "")
+        if url.startswith(ENV_PREFIX):
+            where = f"the database from the {url[len(ENV_PREFIX) :]} environment variable"
+        else:
+            where = f"the {Connection(name, url, None, '').described}"
+        parts.append(f"{plural(len(tables), word)} in {where}")
+    if from_files:
+        parts.append(plural(from_files, "dataset") + (" from files" if by_database else ""))
+    if not parts:
+        return f"Checked the rules in {rules_path.name}."
+    return f"Checked {' and '.join(parts)}, with the rules in {rules_path.name}."
+
+
+def plural(count: int, word: str) -> str:
+    return f"{count:,} {word}" + ("" if count == 1 else "s")
 
 
 def print_result(
