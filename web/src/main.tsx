@@ -1,5 +1,6 @@
 import { StrictMode } from "react";
 import { createRoot, hydrateRoot } from "react-dom/client";
+import { inject } from "@vercel/analytics";
 // The fonts are served from goodtoload.com with the rest of the site, so a
 // visit is not reported to a font service.
 import "@fontsource-variable/inter";
@@ -26,3 +27,8 @@ if (root.hasAttribute("data-prerendered")) {
 } else {
   createRoot(root).render(app);
 }
+
+// Anonymous visit counts from Vercel Web Analytics: no cookies, and it never
+// sees files or results, which stay in the browser. Described on the privacy
+// page. Off on local runs, where the counting script does not exist.
+if (!["localhost", "127.0.0.1"].includes(location.hostname)) inject();
